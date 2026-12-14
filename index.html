@@ -364,7 +364,7 @@
       }
     });
 
-    function guardarTodoEnMemoria(sincronizarNube = true) {
+   function guardarTodoEnMemoria(sincronizarNube = true) {
       try {
         localStorage.setItem('EST118_cicloActivo', cicloActivo);
         safeSet('EST118_currentUser', currentUser);
@@ -391,13 +391,14 @@
         console.error("Error al guardar en memoria:", e);
       }
     }
-// =========================================================================
+
+    // =========================================================================
     // SINCRONIZACIÓN CON GOOGLE SHEETS (BD_Sistema_Escolar_EST118)
     // =========================================================================
     const NUBE_API_URL = "https://script.google.com/macros/s/AKfycbwqirOSWXedW_4zTFSNMF2PnGp2ZhKQM_nyL4H8jSbVOnbmeBHjsj5Gdg08GjLDBoQ0/exec";
     const NUBE_HOJA_ESTADO = "Estado_Sistema";
-    let _timerSyncNube = null;
-    let _syncEnCurso = false;
+    window._timerSyncNube = window._timerSyncNube || null;
+    window._syncEnCurso = window._syncEnCurso || false;
 
     function recolectarEstadoCompleto() {
       return {
@@ -453,8 +454,8 @@
 
     async function guardarTodoEnNube() {
       if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return;
-      if (_syncEnCurso) return;
-      _syncEnCurso = true;
+      if (window._syncEnCurso) return;
+      window._syncEnCurso = true;
       try {
         const estado = recolectarEstadoCompleto();
         const matriz = [
@@ -481,14 +482,16 @@
       } catch (err) {
         console.warn("No se pudo sincronizar con la nube (se mantiene respaldo local):", err);
       } finally {
-        _syncEnCurso = false;
+        window._syncEnCurso = false;
       }
     }
 
     function programarSyncNube() {
-      clearTimeout(_timerSyncNube);
-      _timerSyncNube = setTimeout(() => {
-        guardarTodoEnNube();
+      clearTimeout(window._timerSyncNube);
+      window._timerSyncNube = setTimeout(() => {
+        if (typeof guardarTodoEnNube === "function") {
+          guardarTodoEnNube();
+        }
       }, 800);
     }
 
@@ -511,52 +514,53 @@
       }
       return false;
     }
+
     function cargarMembreteEnHeader() {
-  const lblNombre = document.getElementById('lblEscuelaNombre');
-  const lblInfo = document.getElementById('lblEscuelaInfo');
-  const badge = document.getElementById('badgeCicloActivo');
-  const centro = document.getElementById('centroBarraLogos');
+      const lblNombre = document.getElementById('lblEscuelaNombre');
+      const lblInfo = document.getElementById('lblEscuelaInfo');
+      const badge = document.getElementById('badgeCicloActivo');
+      const centro = document.getElementById('centroBarraLogos');
 
-  const esc = (s) => String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+      const esc = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
-  const nombreEsc = esc(dbMembrete?.nombreEscuela || 'Escuela Secundaria Técnica 118');
-  const lemaEsc = esc(dbMembrete?.lema || '“Ignacio de la Llave”');
-  const cctEsc = esc(dbMembrete?.cct || '19DST0118E');
-  const zonaEsc = esc(dbMembrete?.zona || '11');
-  const regionEsc = esc(dbMembrete?.region || '7');
-  const cicloTexto = `Ciclo Escolar: ${typeof cicloActivo !== 'undefined' ? cicloActivo : '2026-2027'}`;
+      const nombreEsc = esc(dbMembrete?.nombreEscuela || 'Escuela Secundaria Técnica 118');
+      const lemaEsc = esc(dbMembrete?.lema || '“Ignacio de la Llave”');
+      const cctEsc = esc(dbMembrete?.cct || '19DST0118E');
+      const zonaEsc = esc(dbMembrete?.zona || '11');
+      const regionEsc = esc(dbMembrete?.region || '7');
+      const cicloTexto = `Ciclo Escolar: ${typeof cicloActivo !== 'undefined' ? cicloActivo : '2026-2027'}`;
 
-  if (centro) {
-    centro.innerHTML = `
-      <div class="text-center leading-snug space-y-0.5">
-        <div class="font-extrabold text-sm md:text-base uppercase text-gray-900">${nombreEsc}</div>
-        <div class="text-xs font-bold text-gray-800">${lemaEsc}</div>
-        <div class="text-[11px] font-semibold text-gray-600">CCT: ${cctEsc}</div>
-        <div class="text-[11px] font-semibold text-gray-600">ZONA ${zonaEsc} - REGIÓN ${regionEsc}</div>
-        <div class="pt-0.5">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">${esc(cicloTexto)}</span>
-        </div>
-      </div>
-    `;
-  }
+      if (centro) {
+        centro.innerHTML = `
+          <div class="text-center leading-snug space-y-0.5">
+            <div class="font-extrabold text-sm md:text-base uppercase text-gray-900">${nombreEsc}</div>
+            <div class="text-xs font-bold text-gray-800">${lemaEsc}</div>
+            <div class="text-[11px] font-semibold text-gray-600">CCT: ${cctEsc}</div>
+            <div class="text-[11px] font-semibold text-gray-600">ZONA ${zonaEsc} - REGIÓN ${regionEsc}</div>
+            <div class="pt-0.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">${esc(cicloTexto)}</span>
+            </div>
+          </div>
+        `;
+      }
 
-  if (lblNombre) {
-    lblNombre.innerText = '';
-    lblNombre.classList.add('hidden');
-  }
-  if (lblInfo) {
-    lblInfo.innerText = '';
-    lblInfo.classList.add('hidden');
-  }
-  if (badge) {
-    badge.innerText = '';
-    badge.classList.add('hidden');
-  }
-}
+      if (lblNombre) {
+        lblNombre.innerText = '';
+        lblNombre.classList.add('hidden');
+      }
+      if (lblInfo) {
+        lblInfo.innerText = '';
+        lblInfo.classList.add('hidden');
+      }
+      if (badge) {
+        badge.innerText = '';
+        badge.classList.add('hidden');
+      }
+    }
 
     function actualizarInfoUsuarioUI() {
       const userInfoEl = document.getElementById('userInfo');
@@ -573,15 +577,15 @@
     }
 
     function verificarSesionORenderizar() {
-  actualizarInfoUsuarioUI();
-  if (!currentUser || !dbDocentesUsers[currentUser.user]) {
-    renderLoginScreen();
-  } else if (currentUser.role === 'Directivo' || String(currentUser.role || '').trim().toLowerCase() === 'coordinador') {
-    renderPanelDirectivo();
-  } else {
-    renderPanelPorRol(currentUser.role);
-  }
-}
+      actualizarInfoUsuarioUI();
+      if (!currentUser || !dbDocentesUsers[currentUser.user]) {
+        renderLoginScreen();
+      } else if (currentUser.role === 'Directivo' || String(currentUser.role || '').trim().toLowerCase() === 'coordinador') {
+        renderPanelDirectivo();
+      } else {
+        renderPanelPorRol(currentUser.role);
+      }
+    }
 
     function renderLoginScreen() {
       const main = document.getElementById('mainContent');
@@ -645,199 +649,205 @@
       return arreglo;
     }
 
-  function renderPanelDirectivo() {
-  const main = document.getElementById('mainContent');
-  if (!main) return;
+    function renderPanelDirectivo() {
+      const main = document.getElementById('mainContent');
+      if (!main) return;
 
-  const rolActual = String(currentUser?.role || '').trim().toLowerCase();
-  const esCoordinador = rolActual === 'coordinador';
-  const puedeConfig = !esCoordinador && (currentUser.user === 'arturo' || currentUser.puedeConfigurar);
+      const rolActual = String(currentUser?.role || '').trim().toLowerCase();
+      const esCoordinador = rolActual === 'coordinador';
+      const puedeConfig = !esCoordinador && (currentUser.user === 'arturo' || currentUser.puedeConfigurar);
 
-  main.innerHTML = `
-    <div class="space-y-6">
-      <div id="barraLogosInstitucionales" class="bg-white px-8 md:px-16 py-4 rounded-2xl border shadow-sm flex items-center justify-between gap-6">
-        <div class="flex items-center justify-start shrink-0">
-          <img id="headerLogoSE" alt="Secretaría de Educación" class="h-20 max-w-[300px] object-contain hidden">
-        </div>
-        <div id="centroBarraLogos" class="text-center max-w-md mx-auto"></div>
-        <div class="flex items-center justify-end shrink-0">
-          <img id="headerLogoEscuela" alt="Logo de la Escuela" class="h-20 max-w-[300px] object-contain hidden">
-        </div>
-      </div>
-
-      <div class="bg-gray-50 p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-xs font-extrabold text-red-800 uppercase">${esCoordinador ? '🧭 Panel de Coordinación' : '⚙️ Panel General Directivo'}</h2>
-        <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="switchDirectivoTab('tabCE')" id="btnTabCE" class="px-3.5 py-2 font-bold rounded-xl bg-red-800 text-white shadow">🏫 Control Escolar</button>
-          ${!esCoordinador ? `
-            <button onclick="switchDirectivoTab('tabTS')" id="btnTabTS" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🤝 Trabajo Social</button>
-            <button onclick="switchDirectivoTab('tabPref')" id="btnTabPref" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🚨 Prefectura</button>
-            <button onclick="switchDirectivoTab('tabDocentes')" id="btnTabDocentes" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">👨‍🏫 Docentes</button>
-          ` : ''}
-          <button onclick="switchDirectivoTab('tabIncidencias')" id="btnTabIncidencias" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">⚠️ Incidencias</button>
-          <button onclick="switchDirectivoTab('tabPlaneaciones')" id="btnTabPlaneaciones" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">📚 Planeaciones</button>
-          ${!esCoordinador ? `
-            <button onclick="switchDirectivoTab('tabOrg')" id="btnTabOrg" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">📅 Organización Escolar</button>
-            <button onclick="switchDirectivoTab('tabPass')" id="btnTabPass" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🔑 Contraseña</button>
-          ` : ''}
-          ${puedeConfig ? `<button onclick="switchDirectivoTab('tabConfig')" id="btnTabConfig" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🛠️ Configuración</button>` : ''}
-        </div>
-      </div>
-
-      <div id="contenedorDirectivoCE">${obtenerHTMLControlEscolar()}</div>
-      ${!esCoordinador ? `
-        <div id="contenedorDirectivoTS" class="hidden">${obtenerHTMLTrabajoSocial()}</div>
-        <div id="contenedorDirectivoPref" class="hidden">${obtenerHTMLPrefectura()}</div>
-        <div id="contenedorDirectivoDocentes" class="hidden">${obtenerHTMLModuloDocentesCompleto()}</div>
-        <div id="contenedorDirectivoOrg" class="hidden">${obtenerHTMLOrganizacionEscolar()}</div>
-        <div id="contenedorDirectivoPass" class="hidden">${obtenerHTMLCambiarPasswordPropio()}</div>
-      ` : ''}
-      ${puedeConfig ? `<div id="contenedorDirectivoConfig" class="hidden">${obtenerHTMLConfiguracion()}</div>` : ''}
-      <div id="contenedorDirectivoIncidencias" class="hidden space-y-4">
-        <div id="vistaDirectivoAdminIncidencias" class="space-y-4">
-          <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-extrabold text-red-800 uppercase text-xs flex items-center gap-2">
-                <span>🚨</span> Centro Directivo de Incidencias y Alertas
-              </h3>
-              <div class="flex flex-wrap gap-2 text-xs">
-                <button type="button" id="btnSubTabAlertaDir" onclick="cambiarSubTabIncidenciasDir('alertas')" class="px-3 py-1.5 rounded-xl font-bold bg-red-800 text-white shadow">Alertas</button>
-                <button type="button" id="btnSubTabGruposDir" onclick="cambiarSubTabIncidenciasDir('grupos')" class="px-3 py-1.5 rounded-xl font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">Todos los Grupos</button>
-                <button type="button" id="btnSubTabBuscadorDir" onclick="cambiarSubTabIncidenciasDir('buscador')" class="px-3 py-1.5 rounded-xl font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">Buscador por Alumno</button>
-              </div>
+      main.innerHTML = `
+        <div class="space-y-6">
+          <div id="barraLogosInstitucionales" class="bg-white px-8 md:px-16 py-4 rounded-2xl border shadow-sm flex items-center justify-between gap-6">
+            <div class="flex items-center justify-start shrink-0">
+              <img id="headerLogoSE" alt="Secretaría de Educación" class="h-20 max-w-[300px] object-contain hidden">
             </div>
-
-            <div id="subTabIncDirAlertas" class="space-y-3">
-              <div class="flex items-center justify-between">
-                <p class="text-[11px] text-gray-500">Ordenados de 1.º a 3.º grado. Haz clic en un alumno para ver todas sus incidencias.</p>
-                <span id="badgeTotalAlertasDir" class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">0</span>
-              </div>
-              <div id="listaAlertasPorGradoDir" class="space-y-3"></div>
-            </div>
-
-            <div id="subTabIncDirGrupos" class="hidden space-y-3">
-              <div class="flex flex-wrap items-center gap-2" id="botonesTodosGruposDir"></div>
-              <div id="detalleGrupoIncidenciasDir" class="space-y-2 pt-2 border-t">
-                <p class="text-xs text-gray-400">Selecciona un grupo para ver sus alumnos e incidencias.</p>
-              </div>
-            </div>
-
-            <div id="subTabIncDirBuscador" class="hidden space-y-3">
-              <input type="text" id="inputBuscarAlumnoIncDir" oninput="renderBuscadorAlumnoIncidenciasDir()" placeholder="Escribe el nombre o apellido del alumno..." class="w-full bg-gray-50 border rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-red-700">
-              <div id="resultadosBuscadorAlumnoDir" class="space-y-2"></div>
+            <div id="centroBarraLogos" class="text-center max-w-md mx-auto"></div>
+            <div class="flex items-center justify-end shrink-0">
+              <img id="headerLogoEscuela" alt="Logo de la Escuela" class="h-20 max-w-[300px] object-contain hidden">
             </div>
           </div>
 
-          <div id="panelDetalleAlumnoDirectivoInc" class="hidden bg-white p-4 rounded-2xl shadow-sm border space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-              <div>
-                <h4 id="tituloAlumnoSeleccionadoDir" class="font-extrabold text-gray-900 text-sm"></h4>
-                <p id="subtituloAlumnoSeleccionadoDir" class="text-[11px] text-gray-500"></p>
+          <div class="bg-gray-50 p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold text-red-800 uppercase">${esCoordinador ? '🧭 Panel de Coordinación' : '⚙️ Panel General Directivo'}</h2>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="switchDirectivoTab('tabCE')" id="btnTabCE" class="px-3.5 py-2 font-bold rounded-xl bg-red-800 text-white shadow">🏫 Control Escolar</button>
+              ${!esCoordinador ? `
+                <button onclick="switchDirectivoTab('tabTS')" id="btnTabTS" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🤝 Trabajo Social</button>
+                <button onclick="switchDirectivoTab('tabPref')" id="btnTabPref" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🚨 Prefectura</button>
+                <button onclick="switchDirectivoTab('tabDocentes')" id="btnTabDocentes" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">👨‍🏫 Docentes</button>
+              ` : ''}
+              <button onclick="switchDirectivoTab('tabIncidencias')" id="btnTabIncidencias" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">⚠️ Incidencias</button>
+              <button onclick="switchDirectivoTab('tabPlaneaciones')" id="btnTabPlaneaciones" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">📚 Planeaciones</button>
+              ${!esCoordinador ? `
+                <button onclick="switchDirectivoTab('tabOrg')" id="btnTabOrg" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">📅 Organización Escolar</button>
+                <button onclick="switchDirectivoTab('tabPass')" id="btnTabPass" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🔑 Contraseña</button>
+              ` : ''}
+              ${puedeConfig ? `<button onclick="switchDirectivoTab('tabConfig')" id="btnTabConfig" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🛠️ Configuración</button>` : ''}
+            </div>
+          </div>
+
+          <div id="contenedorDirectivoCE">${obtenerHTMLControlEscolar()}</div>
+          ${!esCoordinador ? `
+            <div id="contenedorDirectivoTS" class="hidden">${obtenerHTMLTrabajoSocial()}</div>
+            <div id="contenedorDirectivoPref" class="hidden">${obtenerHTMLPrefectura()}</div>
+            <div id="contenedorDirectivoDocentes" class="hidden">${obtenerHTMLModuloDocentesCompleto()}</div>
+            <div id="contenedorDirectivoOrg" class="hidden">${obtenerHTMLOrganizacionEscolar()}</div>
+            <div id="contenedorDirectivoPass" class="hidden">${obtenerHTMLCambiarPasswordPropio()}</div>
+          ` : ''}
+          ${puedeConfig ? `<div id="contenedorDirectivoConfig" class="hidden">${obtenerHTMLConfiguracion()}</div>` : ''}
+          <div id="contenedorDirectivoIncidencias" class="hidden space-y-4">
+            <div id="vistaDirectivoAdminIncidencias" class="space-y-4">
+              <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-extrabold text-red-800 uppercase text-xs flex items-center gap-2">
+                    <span>🚨</span> Centro Directivo de Incidencias y Alertas
+                  </h3>
+                  <div class="flex flex-wrap gap-2 text-xs">
+                    <button type="button" id="btnSubTabAlertaDir" onclick="cambiarSubTabIncidenciasDir('alertas')" class="px-3 py-1.5 rounded-xl font-bold bg-red-800 text-white shadow">Alertas</button>
+                    <button type="button" id="btnSubTabGruposDir" onclick="cambiarSubTabIncidenciasDir('grupos')" class="px-3 py-1.5 rounded-xl font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">Todos los Grupos</button>
+                    <button type="button" id="btnSubTabBuscadorDir" onclick="cambiarSubTabIncidenciasDir('buscador')" class="px-3 py-1.5 rounded-xl font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">Buscador por Alumno</button>
+                  </div>
+                </div>
+
+                <div id="subTabIncDirAlertas" class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <p class="text-[11px] text-gray-500">Ordenados de 1.º a 3.º grado. Haz clic en un alumno para ver todas sus incidencias.</p>
+                    <span id="badgeTotalAlertasDir" class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 text-[11px] font-bold">0</span>
+                  </div>
+                  <div id="listaAlertasPorGradoDir" class="space-y-3"></div>
+                </div>
+
+                <div id="subTabIncDirGrupos" class="hidden space-y-3">
+                  <div class="flex flex-wrap items-center gap-2" id="botonesTodosGruposDir"></div>
+                  <div id="detalleGrupoIncidenciasDir" class="space-y-2 pt-2 border-t">
+                    <p class="text-xs text-gray-400">Selecciona un grupo para ver sus alumnos e incidencias.</p>
+                  </div>
+                </div>
+
+                <div id="subTabIncDirBuscador" class="hidden space-y-3">
+                  <input type="text" id="inputBuscarAlumnoIncDir" oninput="renderBuscadorAlumnoIncidenciasDir()" placeholder="Escribe el nombre o apellido del alumno..." class="w-full bg-gray-50 border rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-red-700">
+                  <div id="resultadosBuscadorAlumnoDir" class="space-y-2"></div>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="btnImprimirReporteDir" onclick="imprimirReporteIncidenciasDirectivo()" class="px-3 py-1 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold shadow-sm transition">🖨️ Imprimir Reporte</button>
-                <button type="button" onclick="document.getElementById('panelDetalleAlumnoDirectivoInc').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">Cerrar</button>
+
+              <div id="panelDetalleAlumnoDirectivoInc" class="hidden bg-white p-4 rounded-2xl shadow-sm border space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                  <div>
+                    <h4 id="tituloAlumnoSeleccionadoDir" class="font-extrabold text-gray-900 text-sm"></h4>
+                    <p id="subtituloAlumnoSeleccionadoDir" class="text-[11px] text-gray-500"></p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="btnImprimirReporteDir" onclick="imprimirReporteIncidenciasDirectivo()" class="px-3 py-1 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold shadow-sm transition">🖨️ Imprimir Reporte</button>
+                    <button type="button" onclick="document.getElementById('panelDetalleAlumnoDirectivoInc').classList.add('hidden')" class="px-3 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">Cerrar</button>
+                  </div>
+                </div>
+                <div id="listaIncidenciasCompletasAlumnoDir" class="space-y-2"></div>
               </div>
             </div>
-            <div id="listaIncidenciasCompletasAlumnoDir" class="space-y-2"></div>
+
+            <div id="vistaEstandarModuloIncidencias" class="hidden">
+              ${obtenerHTMLModuloIncidencias()}
+            </div>
           </div>
+
+          <div id="contenedorDirectivoPlaneaciones" class="hidden">${obtenerHTMLPlaneacionesDirectivo()}</div>
         </div>
+      `;
 
-        <div id="vistaEstandarModuloIncidencias" class="hidden">
-          ${obtenerHTMLModuloIncidencias()}
-        </div>
-      </div>
+      if (puedeConfig) {
+        renderizarListaUsuariosConfig();
+        renderizarCargaHoraria();
+        renderizarAsignaturasConfig();
+        renderizarGruposConfig();
+      }
 
-      <div id="contenedorDirectivoPlaneaciones" class="hidden">${obtenerHTMLPlaneacionesDirectivo()}</div>
-    </div>
-  `;
+      if (typeof sincronizarLogosInstitucionales === 'function') {
+        sincronizarLogosInstitucionales();
+      }
 
-  if (puedeConfig) {
-    renderizarListaUsuariosConfig();
-    renderizarCargaHoraria();
-    renderizarAsignaturasConfig();
-    renderizarGruposConfig();
-  }
+      if (typeof cargarMembreteEnHeader === 'function') {
+        cargarMembreteEnHeader();
+      }
 
-  if (typeof sincronizarLogosInstitucionales === 'function') {
-    sincronizarLogosInstitucionales();
-  }
+      actualizarSelectorGradoGrupoPadronCE();
+      inicializarFiltrosReportesCE();
 
-  if (typeof cargarMembreteEnHeader === 'function') {
-    cargarMembreteEnHeader();
-  }
-
-  actualizarSelectorGradoGrupoPadronCE();
-  inicializarFiltrosReportesCE();
-
-  if (!esCoordinador) {
-    inicializarFiltrosDocente();
-    renderizarOrganizacionEscolar();
-    if (typeof renderizarAlertasTrabajoSocial === 'function') {
-      renderizarAlertasTrabajoSocial();
-    }
-  }
-}
-const KEY_LOGOS_INSTITUCIONALES = 'logosInstitucionales_v1';
-
-let logosInstitucionales = (() => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY_LOGOS_INSTITUCIONALES)) || { se: null, escuela: null };
-  } catch {
-    return { se: null, escuela: null };
-  }
-})();
-function guardarLogosInstitucionales() {
-  try {
-    localStorage.setItem(KEY_LOGOS_INSTITUCIONALES, JSON.stringify(logosInstitucionales));
-  } catch (e) {
-    console.error('Error guardando logos:', e);
-  }
-}
-function sincronizarLogosInstitucionales() {
-  const configMap = [
-    {
-      data: logosInstitucionales.se,
-      headerId: 'headerLogoSE',
-      previewId: 'previewLogoSE',
-      placeholderId: 'placeholderLogoSE'
-    },
-    {
-      data: logosInstitucionales.escuela,
-      headerId: 'headerLogoEscuela',
-      previewId: 'previewLogoEscuela',
-      placeholderId: 'placeholderLogoEscuela'
-    }
-  ];
-
-  configMap.forEach(({ data, headerId, previewId, placeholderId }) => {
-    const headerImg = document.getElementById(headerId);
-    const previewImg = document.getElementById(previewId);
-    const placeholder = document.getElementById(placeholderId);
-
-    if (headerImg) {
-      if (data) {
-        headerImg.src = data;
-        headerImg.classList.remove('hidden');
-      } else {
-        headerImg.removeAttribute('src');
-        headerImg.classList.add('hidden');
+      if (!esCoordinador) {
+        inicializarFiltrosDocente();
+        renderizarOrganizacionEscolar();
+        if (typeof renderizarAlertasTrabajoSocial === 'function') {
+          renderizarAlertasTrabajoSocial();
+        }
       }
     }
 
-    if (previewImg && placeholder) {
-      if (data) {
-        previewImg.src = data;
-        previewImg.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-      } else {
-        previewImg.removeAttribute('src');
-        previewImg.classList.add('hidden');
-        placeholder.classList.remove('hidden');
+    const KEY_LOGOS_INSTITUCIONALES = 'logosInstitucionales_v1';
+
+    let logosInstitucionales = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_LOGOS_INSTITUCIONALES)) || { se: null, escuela: null };
+      } catch {
+        return { se: null, escuela: null };
+      }
+    })();
+
+    function guardarLogosInstitucionales() {
+      try {
+        localStorage.setItem(KEY_LOGOS_INSTITUCIONALES, JSON.stringify(logosInstitucionales));
+        if (typeof programarSyncNube === 'function') {
+          programarSyncNube();
+        }
+      } catch (e) {
+        console.error('Error guardando logos:', e);
       }
     }
-  });
-}
+
+    function sincronizarLogosInstitucionales() {
+      const configMap = [
+        {
+          data: logosInstitucionales.se,
+          headerId: 'headerLogoSE',
+          previewId: 'previewLogoSE',
+          placeholderId: 'placeholderLogoSE'
+        },
+        {
+          data: logosInstitucionales.escuela,
+          headerId: 'headerLogoEscuela',
+          previewId: 'previewLogoEscuela',
+          placeholderId: 'placeholderLogoEscuela'
+        }
+      ];
+
+      configMap.forEach(({ data, headerId, previewId, placeholderId }) => {
+        const headerImg = document.getElementById(headerId);
+        const previewImg = document.getElementById(previewId);
+        const placeholder = document.getElementById(placeholderId);
+
+        if (headerImg) {
+          if (data) {
+            headerImg.src = data;
+            headerImg.classList.remove('hidden');
+          } else {
+            headerImg.removeAttribute('src');
+            headerImg.classList.add('hidden');
+          }
+        }
+
+        if (previewImg && placeholder) {
+          if (data) {
+            previewImg.src = data;
+            previewImg.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+          } else {
+            previewImg.removeAttribute('src');
+            previewImg.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+          }
+        }
+      });
+    }
 function imprimirReporteIncidenciasDirectivo() {
   const tituloEl = document.getElementById('tituloAlumnoSeleccionadoDir');
   const subtituloEl = document.getElementById('subtituloAlumnoSeleccionadoDir');
