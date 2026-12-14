@@ -453,6 +453,66 @@
     }
 
    const NUBE_RESPALDO_LOCAL_KEY = "EST118_RESPALDO_NUBE_ESTADO";
+    const NUBE_CHUNK_SIZE = 45000;
+    const NUBE_ESTADO_BASE_KEY = "ESTADO_COMPLETO";
+
+    function construirFilasEstadoFragmentado(estadoObj, fechaStr = new Date().toLocaleString("es-MX")) {
+      const jsonStr = JSON.stringify(estadoObj);
+      const filas = [];
+
+      for (let i = 0, idx = 0; i < jsonStr.length; i += NUBE_CHUNK_SIZE, idx++) {
+        const clave = idx === 0 ? NUBE_ESTADO_BASE_KEY : `${NUBE_ESTADO_BASE_KEY}_${idx}`;
+        filas.push([
+          clave,
+          jsonStr.slice(i, i + NUBE_CHUNK_SIZE),
+          fechaStr
+        ]);
+      }
+
+      if (filas.length === 0) {
+        filas.push([NUBE_ESTADO_BASE_KEY, "{}", fechaStr]);
+      }
+
+      return filas;
+    }
+
+    function reconstruirEstadoDesdeMatriz(matriz) {
+      if (!Array.isArray(matriz) || matriz.length <= 1) return null;
+
+      const fragmentos = [];
+
+      for (let i = 1; i < matriz.length; i++) {
+        const fila = matriz[i];
+        if (!Array.isArray(fila)) continue;
+        const clave = String(fila[0] || "").trim();
+        const valor = fila[1];
+
+        if (typeof valor !== "string") continue;
+
+        if (clave === NUBE_ESTADO_BASE_KEY) {
+          fragmentos.push({ idx: 0, texto: valor });
+        } else if (clave.startsWith(NUBE_ESTADO_BASE_KEY + "_")) {
+          const sufijo = clave.slice((NUBE_ESTADO_BASE_KEY + "_").length);
+          const idx = Number(sufijo);
+          if (Number.isInteger(idx) && idx > 0) {
+            fragmentos.push({ idx, texto: valor });
+          }
+        }
+      }
+
+      if (fragmentos.length === 0) return null;
+
+      fragmentos.sort((a, b) => a.idx - b.idx);
+
+      for (let expected = 0; expected < fragmentos.length; expected++) {
+        if (fragmentos[expected].idx !== expected) {
+          console.warn(`Fragmento faltante o fuera de secuencia en ${NUBE_ESTADO_BASE_KEY}_${expected}`);
+        }
+      }
+
+      const jsonCompleto = fragmentos.map(f => f.texto).join("");
+      return JSON.parse(jsonCompleto);
+    }
 
     async function guardarTodoEnNube() {
       if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return;
@@ -460,13 +520,12 @@
       window._syncEnCurso = true;
       try {
         const estado = recolectarEstadoCompleto();
+        const fechaActual = new Date().toLocaleString("es-MX");
+        const filasEstado = construirFilasEstadoFragmentado(estado, fechaActual);
+
         const matriz = [
           ["Clave", "Valor_JSON", "Actualizado"],
-          [
-            "ESTADO_COMPLETO",
-            JSON.stringify(estado),
-            new Date().toLocaleString("es-MX")
-          ]
+          ...filasEstado
         ];
 
         safeSet(NUBE_RESPALDO_LOCAL_KEY, matriz);
@@ -556,24 +615,19 @@
       if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return false;
       try {
         const matriz = await leerMatrizViaJsonp(NUBE_HOJA_ESTADO);
-        if (Array.isArray(matriz) && matriz.length > 1) {
-          const filaEstado = matriz.find(r => r[0] === "ESTADO_COMPLETO");
-          if (filaEstado && filaEstado[1]) {
-            const parsed = JSON.parse(filaEstado[1]);
-            aplicarEstadoDesdeNube(parsed);
-            return true;
-          }
+        const parsed = reconstruirEstadoDesdeMatriz(matriz);
+        if (parsed) {
+          aplicarEstadoDesdeNube(parsed);
+          return true;
         }
       } catch (err) {
         console.warn("No se pudo cargar desde la nube al iniciar; intentando respaldo local:", err.message || err);
         try {
           const respaldo = safeGet(NUBE_RESPALDO_LOCAL_KEY, null);
-          if (Array.isArray(respaldo) && respaldo.length > 1) {
-            const filaLocal = respaldo.find(r => r[0] === "ESTADO_COMPLETO");
-            if (filaLocal && filaLocal[1]) {
-              aplicarEstadoDesdeNube(JSON.parse(filaLocal[1]));
-              return true;
-            }
+          const parsedLocal = reconstruirEstadoDesdeMatriz(respaldo);
+          if (parsedLocal) {
+            aplicarEstadoDesdeNube(parsedLocal);
+            return true;
           }
         } catch (errLocal) {
           console.warn("Sin respaldo local adicional disponible:", errLocal);
