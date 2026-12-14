@@ -350,8 +350,11 @@
     
     guardarTodoEnMemoria();
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       try {
+        if (typeof cargarTodoDesdeNube === 'function') {
+          await cargarTodoDesdeNube();
+        }
         cargarMembreteEnHeader();
         actualizarInfoUsuarioUI();
         verificarSesionORenderizar();
@@ -361,7 +364,7 @@
       }
     });
 
-    function guardarTodoEnMemoria() {
+    function guardarTodoEnMemoria(sincronizarNube = true) {
       try {
         localStorage.setItem('EST118_cicloActivo', cicloActivo);
         safeSet('EST118_currentUser', currentUser);
@@ -381,11 +384,133 @@
         safeSet('EST118_dbOrganizacionEscolar', dbOrganizacionEscolar);
         safeSet('EST118_dbMembrete', dbMembrete);
         safeSet('EST118_dbDocentesUsers', dbDocentesUsers);
+        if (sincronizarNube && typeof programarSyncNube === 'function') {
+          programarSyncNube();
+        }
       } catch (e) {
         console.error("Error al guardar en memoria:", e);
       }
     }
+// =========================================================================
+    // SINCRONIZACIÓN CON GOOGLE SHEETS (BD_Sistema_Escolar_EST118)
+    // =========================================================================
+    const NUBE_API_URL = "https://script.google.com/macros/s/AKfycbwqirOSWXedW_4zTFSNMF2PnGp2ZhKQM_nyL4H8jSbVOnbmeBHjsj5Gdg08GjLDBoQ0/exec";
+    const NUBE_HOJA_ESTADO = "Estado_Sistema";
+    let _timerSyncNube = null;
+    let _syncEnCurso = false;
 
+    function recolectarEstadoCompleto() {
+      return {
+        EST118_cicloActivo: cicloActivo,
+        EST118_currentUser: currentUser,
+        EST118_ciclosDisponibles: ciclosDisponibles,
+        EST118_dbGruposConfig: dbGruposConfig,
+        EST118_dbGruposPrefectos: dbGruposPrefectos,
+        EST118_asignaturasPorGrado: asignaturasPorGrado,
+        EST118_dbCargaDocente: dbCargaDocente,
+        EST118_dbRangosConfig: dbRangosConfig,
+        EST118_dbAlumnos: dbAlumnos,
+        EST118_dbIncidencias: dbIncidencias,
+        EST118_dbInasistenciasDocentes: dbInasistenciasDocentes,
+        EST118_dbCalificaciones: dbCalificaciones,
+        EST118_dbFichasDescriptivas: dbFichasDescriptivas,
+        EST118_bancoOpcionesFichas: bancoOpcionesFichas,
+        EST118_dbBancoPersonalDocentes: dbBancoPersonalDocentes,
+        EST118_dbOrganizacionEscolar: dbOrganizacionEscolar,
+        EST118_dbMembrete: dbMembrete,
+        EST118_dbDocentesUsers: dbDocentesUsers,
+        logosInstitucionales_v1: (typeof logosInstitucionales !== "undefined") ? logosInstitucionales : null
+      };
+    }
+
+   function aplicarEstadoDesdeNube(estadoObj) {
+      if (!estadoObj || typeof estadoObj !== "object") return;
+      if (estadoObj.EST118_cicloActivo !== undefined) cicloActivo = estadoObj.EST118_cicloActivo;
+      if (estadoObj.EST118_currentUser !== undefined) currentUser = estadoObj.EST118_currentUser;
+      if (Array.isArray(estadoObj.EST118_ciclosDisponibles)) ciclosDisponibles = estadoObj.EST118_ciclosDisponibles;
+      if (estadoObj.EST118_dbGruposConfig) dbGruposConfig = estadoObj.EST118_dbGruposConfig;
+      if (estadoObj.EST118_dbGruposPrefectos) dbGruposPrefectos = estadoObj.EST118_dbGruposPrefectos;
+      if (estadoObj.EST118_asignaturasPorGrado) asignaturasPorGrado = estadoObj.EST118_asignaturasPorGrado;
+      if (Array.isArray(estadoObj.EST118_dbCargaDocente)) dbCargaDocente = estadoObj.EST118_dbCargaDocente;
+      if (estadoObj.EST118_dbRangosConfig) dbRangosConfig = estadoObj.EST118_dbRangosConfig;
+      if (Array.isArray(estadoObj.EST118_dbAlumnos)) dbAlumnos = estadoObj.EST118_dbAlumnos;
+      if (Array.isArray(estadoObj.EST118_dbIncidencias)) dbIncidencias = estadoObj.EST118_dbIncidencias;
+      if (Array.isArray(estadoObj.EST118_dbInasistenciasDocentes)) dbInasistenciasDocentes = estadoObj.EST118_dbInasistenciasDocentes;
+      if (estadoObj.EST118_dbCalificaciones) dbCalificaciones = estadoObj.EST118_dbCalificaciones;
+      if (estadoObj.EST118_dbFichasDescriptivas) dbFichasDescriptivas = estadoObj.EST118_dbFichasDescriptivas;
+      if (estadoObj.EST118_bancoOpcionesFichas) bancoOpcionesFichas = estadoObj.EST118_bancoOpcionesFichas;
+      if (estadoObj.EST118_dbBancoPersonalDocentes) dbBancoPersonalDocentes = estadoObj.EST118_dbBancoPersonalDocentes;
+      if (estadoObj.EST118_dbOrganizacionEscolar) dbOrganizacionEscolar = estadoObj.EST118_dbOrganizacionEscolar;
+      if (estadoObj.EST118_dbMembrete) dbMembrete = estadoObj.EST118_dbMembrete;
+      if (estadoObj.EST118_dbDocentesUsers) dbDocentesUsers = estadoObj.EST118_dbDocentesUsers;
+      if (estadoObj.logosInstitucionales_v1 && typeof logosInstitucionales !== "undefined") {
+        logosInstitucionales = estadoObj.logosInstitucionales_v1;
+        safeSet("logosInstitucionales_v1", logosInstitucionales);
+      }
+
+      guardarTodoEnMemoria(false);
+    }
+
+    async function guardarTodoEnNube() {
+      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return;
+      if (_syncEnCurso) return;
+      _syncEnCurso = true;
+      try {
+        const estado = recolectarEstadoCompleto();
+        const matriz = [
+          ["Clave", "Valor_JSON", "Actualizado"],
+          [
+            "ESTADO_COMPLETO",
+            JSON.stringify(estado),
+            new Date().toLocaleString("es-MX")
+          ]
+        ];
+        const resp = await fetch(NUBE_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_all",
+            sheet: NUBE_HOJA_ESTADO,
+            data: matriz
+          })
+        });
+        const json = await resp.json();
+        if (json.status !== "success") {
+          console.warn("Nube respondió con error:", json.message);
+        }
+      } catch (err) {
+        console.warn("No se pudo sincronizar con la nube (se mantiene respaldo local):", err);
+      } finally {
+        _syncEnCurso = false;
+      }
+    }
+
+    function programarSyncNube() {
+      clearTimeout(_timerSyncNube);
+      _timerSyncNube = setTimeout(() => {
+        guardarTodoEnNube();
+      }, 800);
+    }
+
+    async function cargarTodoDesdeNube() {
+      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return false;
+      try {
+        const url = `${NUBE_API_URL}?sheet=${encodeURIComponent(NUBE_HOJA_ESTADO)}`;
+        const resp = await fetch(url, { method: "GET" });
+        const json = await resp.json();
+        if (json.status === "success" && Array.isArray(json.data) && json.data.length > 1) {
+          const filaEstado = json.data.find(r => r[0] === "ESTADO_COMPLETO");
+          if (filaEstado && filaEstado[1]) {
+            const parsed = JSON.parse(filaEstado[1]);
+            aplicarEstadoDesdeNube(parsed);
+            return true;
+          }
+        }
+      } catch (err) {
+        console.warn("No se pudo cargar desde la nube al iniciar:", err);
+      }
+      return false;
+    }
     function cargarMembreteEnHeader() {
   const lblNombre = document.getElementById('lblEscuelaNombre');
   const lblInfo = document.getElementById('lblEscuelaInfo');
