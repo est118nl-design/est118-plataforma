@@ -193,7 +193,107 @@
     </main>
   </div>
 
+ <!-- BOTÓN FLOTANTE Y MODAL ACERCA DE / AUTOR (NO SE IMPRIME) -->
+  <button type="button" onclick="abrirModalAcercaDe()" class="no-print fixed bottom-4 right-4 z-40 flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-lg px-3.5 py-2 rounded-full text-xs font-bold transition" title="Acerca del Sistema / Créditos de Autoría">
+    <span class="w-5 h-5 rounded-full bg-blue-900 text-amber-300 inline-flex items-center justify-center text-[11px] font-black">i</span>
+    <span>Acerca de / Autor</span>
+  </button>
+
+  <div id="modalAcercaDeSistema" onclick="if(event.target===this) cerrarModalAcercaDe()" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+      <div class="flex items-center justify-between px-4 py-3 border-b bg-slate-50">
+        <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700">
+          <span class="w-5 h-5 rounded-full bg-blue-900 text-white inline-flex items-center justify-center text-[11px]">i</span>
+          <span>Acerca del Sistema / Créditos de Autoría</span>
+        </div>
+        <button type="button" onclick="cerrarModalAcercaDe()" class="text-slate-400 hover:text-slate-700 font-black text-sm px-1.5">✕</button>
+      </div>
+
+      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white text-center px-5 py-4">
+        <div class="text-xs font-black tracking-wider uppercase">SISTEMA INTEGRAL DE GESTIÓN ESCOLAR — EST 118</div>
+        <div class="text-[11px] text-blue-200 mt-0.5">Linares, N.L.</div>
+      </div>
+
+      <div class="p-5">
+        <div class="border border-slate-200 rounded-2xl p-5 text-center space-y-2.5 bg-slate-50/40 shadow-2xs">
+          <div class="w-14 h-14 mx-auto rounded-full bg-slate-900 border-2 border-amber-400 shadow-md flex items-center justify-center">
+            <span class="text-amber-300 font-serif font-black text-base tracking-wider">JAAC</span>
+          </div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 pt-1">AUTORÍA Y DESARROLLO DE SOFTWARE</div>
+          <div class="text-sm font-black text-slate-900">Dr. José Arturo Alonso Cavazos</div>
+          <div class="text-[11px] font-semibold text-blue-900">Ingeniería de Software y Tecnología Educativa</div>
+          <p class="text-[11px] text-slate-600 leading-relaxed pt-1">
+            Desarrollo de plataforma integral para la gestión académica, asistencia, incidencias, trabajo social y planeaciones pedagógicas.
+          </p>
+          <div class="text-[11px] font-bold text-slate-700 text-center pt-1">
+            EST 118 Linares, Nuevo León
+          </div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-400 font-medium mt-4">
+          Versión 1.0 · Todos los derechos reservados · Desarrollado en México
+        </div>
+
+        <div class="mt-4 flex justify-center">
+          <button type="button" onclick="cerrarModalAcercaDe()" class="px-6 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white text-center px-5 py-4">
+        <div class="text-xs font-black tracking-wider uppercase">SISTEMA INTEGRAL DE GESTIÓN ESCOLAR — EST 118</div>
+<div id="lblModalAutorCiclo" class="text-[11px] text-blue-200 mt-0.5">Linares, N.L.</div>      </div>
+
+      <div class="p-5">
+        <div class="border border-slate-200 rounded-2xl p-5 text-center space-y-2.5 bg-slate-50/40 shadow-2xs">
+          <div class="w-14 h-14 mx-auto rounded-full bg-slate-900 border-2 border-amber-400 shadow-md flex items-center justify-center">
+            <span class="text-amber-300 font-serif font-black text-base tracking-wider">JAAC</span>
+          </div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 pt-1">AUTORÍA Y DESARROLLO DE SOFTWARE</div>
+          <div class="text-sm font-black text-slate-900">Dr. José Arturo Alonso Cavazos</div>
+          <div class="text-[11px] font-semibold text-blue-900">Ingeniería de Software y Tecnología Educativa</div>
+          <p class="text-[11px] text-slate-600 leading-relaxed pt-1">
+            Desarrollo de plataforma integral para la gestión académica, asistencia, incidencias, trabajo social y planeaciones pedagógicas. EST 118 Linares, N.L.
+          </p>
+        </div>
+
+        <<div class="text-center text-[10px] text-slate-400 font-medium mt-4">
+          Versión 1.0 · Todos los derechos reservados · Desarrollado en México
+        </div>
+
+        <div class="mt-4 flex justify-center">
+          <button type="button" onclick="cerrarModalAcercaDe()" class="px-6 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    function abrirModalAcercaDe() {
+      const modal = document.getElementById('modalAcercaDeSistema');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function abrirModalAcercaDe() {
+      const modal = document.getElementById('modalAcercaDeSistema');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function cerrarModalAcercaDe() {
+      const modal = document.getElementById('modalAcercaDeSistema');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
     const CLAVES_PESADAS_NO_LOCAL = new Set([
       'EST118_dbPlaneaciones',
       'EST118_dbDocumentosInstitucionales'
@@ -224,7 +324,6 @@
     function _limpiarNombrePersona_(val, fallback = '') {
       const s = String(val ?? '').replace(/^"+|"+$/g, '').trim();
       if (!s) return fallback;
-      // Descarta cadenas basura formadas solo por diagonales, guiones o guiones bajos (ej. "///", "___", "---")
       if (/^[\/\\_\-\s.]+$/.test(s)) return fallback;
       return s;
     }
@@ -307,7 +406,8 @@
     }
 
     const usuariosInicialesDefault = {
-      'arturo': { nombre: 'Mtro. José Arturo Alonso Cavazos (Administrador)', pass: 'admin', role: 'Directivo', esEncargadoDocentes: false, puedeConfigurar: true },
+      'arturo': { nombre: 'Dr. José Arturo Alonso Cavazos (Administrador)', pass: 'admin', role: 'Directivo', esEncargadoDocentes: false, puedeConfigurar: true },
+      'director': { nombre: 'Mtro. Edgar Manuel Oviedo Aguilar', pass: 'director', role: 'Director', esEncargadoDocentes: false, puedeConfigurar: true },
       'secretaria': { nombre: 'Secretaría de Control Escolar', pass: 'secretaria', role: 'Equipo Administrativo', esEncargadoDocentes: false },
       'trabajosocial': { nombre: 'Departamento de Trabajo Social', pass: 'trabajo', role: 'Trabajo Social', esEncargadoDocentes: false },
       'prefecto1': { nombre: 'Prefectura 1° Grado', pass: 'prefecto1', role: 'Prefecto', esEncargadoDocentes: true },
@@ -325,6 +425,8 @@
     const STORAGE_KEY_CRITERIOS_OCULTOS = 'dbBibliotecaCritOcultosPorDocenteMateria';
     const STORAGE_KEY_PLANEACIONES = 'EST118_dbPlaneaciones';
     const KEY_LOGOS_INSTITUCIONALES = 'logosInstitucionales_v1';
+    const KEY_INDICE_FICHAS_MAESTRO = 'EST118_fichas_maestro_v1';
+    const KEY_BACKUPS_CICLO_FICHAS = 'EST118_backups_ciclo_fichas_v1';
 
     let dbDocentesUsers = safeGet('EST118_dbDocentesUsers', usuariosInicialesDefault);
     let currentUser = safeGet('EST118_currentUser', null);
@@ -407,7 +509,32 @@
     let dbPlaneaciones = [];
     let dbDocumentosInstitucionales = [];
 
-    // Caché en memoria de DataURLs recién cargados para vista previa instantánea y respaldo offline
+    function _obtenerNombreDirectorPorPerfil_() {
+      try {
+        const usuarios = Object.values(dbDocentesUsers || {});
+        const dirUsr = usuarios.find(u => u && String(u.role || '').trim().toLowerCase() === 'director' && _limpiarNombrePersona_(u.nombre || '', ''));
+        if (dirUsr) return _limpiarNombrePersona_(dirUsr.nombre, '');
+      } catch (_) {}
+      const guardado = leerTextoStorage_('est118_director_nombre', '');
+      if (guardado) return guardado;
+      return _limpiarNombrePersona_(dbMembrete?.director || '', 'Mtro. Edgar Manuel Oviedo Aguilar');
+    }
+
+    function _obtenerNombreTSPorPerfil_() {
+      try {
+        const usuarios = Object.values(dbDocentesUsers || {});
+        const tsUsr = usuarios.find(u => u && String(u.role || '').trim().toLowerCase() === 'trabajo social' && _limpiarNombrePersona_(u.nombre || '', ''));
+        if (tsUsr) return _limpiarNombrePersona_(tsUsr.nombre, '');
+      } catch (_) {}
+      const guardado = leerTextoStorage_('est118_trabajo_social_nombre', '');
+      if (guardado) return guardado;
+      if (currentUser && String(currentUser.role || '').toLowerCase().includes('trabajo social')) {
+        const nom = _limpiarNombrePersona_(currentUser.name || currentUser.nombre || '', '');
+        if (nom) return nom;
+      }
+      return '';
+    }
+
     window._logosDataUrlCache = window._logosDataUrlCache || {
       pantalla: { se: '', escuela: '' },
       documento: { se: '', escuela: '' },
@@ -632,6 +759,8 @@
         EST118_dbCalificaciones: dbCalificaciones,
         EST118_dbFichasDescriptivas: dbFichasDescriptivas,
         EST118_dbFichasAlumnos: dbFichasAlumnos,
+        EST118_fichas_maestro_v1: safeGet(KEY_INDICE_FICHAS_MAESTRO, {}),
+        EST118_backups_ciclo_fichas_v1: safeGet(KEY_BACKUPS_CICLO_FICHAS, {}),
         EST118_dbAsistenciaAlumnos: dbAsistenciaAlumnos,
         EST118_bancoOpcionesFichas: bancoOpcionesFichas,
         EST118_dbBancoPersonalDocentes: dbBancoPersonalDocentes,
@@ -644,8 +773,8 @@
         EST118_dbPlaneaciones: _obtenerPlaneacionesLimpiasParaNube_(),
         EST118_dbDocumentosInstitucionales: _obtenerDocumentosInstLimpiasParaNube_(),
         logosInstitucionales_v1: _obtenerLogosLimpiosParaNube_(),
-        est118_director_nombre: leerTextoStorage_('est118_director_nombre', dbMembrete?.director || ''),
-        est118_trabajo_social_nombre: leerTextoStorage_('est118_trabajo_social_nombre', ''),
+        est118_director_nombre: leerTextoStorage_('est118_director_nombre', _obtenerNombreDirectorPorPerfil_()),
+        est118_trabajo_social_nombre: leerTextoStorage_('est118_trabajo_social_nombre', _obtenerNombreTSPorPerfil_()),
         est118_incidencias_v1: window.dbIncidenciasApp || {},
         est118_pref_reportes_alumnos_v1: safeGet('est118_pref_reportes_alumnos_v1', []),
         est118_pref_catalogo_incidencias_v1: safeGet('est118_pref_catalogo_incidencias_v1', []),
@@ -676,6 +805,12 @@
       if (estadoObj.EST118_dbFichasAlumnos && typeof estadoObj.EST118_dbFichasAlumnos === 'object') {
         dbFichasAlumnos = estadoObj.EST118_dbFichasAlumnos;
         aplicarMapaFichasAlumnosHaciaLocal_(dbFichasAlumnos);
+      }
+      if (estadoObj.EST118_fichas_maestro_v1 && typeof estadoObj.EST118_fichas_maestro_v1 === 'object') {
+        safeSet(KEY_INDICE_FICHAS_MAESTRO, estadoObj.EST118_fichas_maestro_v1);
+      }
+      if (estadoObj.EST118_backups_ciclo_fichas_v1 && typeof estadoObj.EST118_backups_ciclo_fichas_v1 === 'object') {
+        safeSet(KEY_BACKUPS_CICLO_FICHAS, estadoObj.EST118_backups_ciclo_fichas_v1);
       }
       if (estadoObj.EST118_dbAsistenciaAlumnos && typeof estadoObj.EST118_dbAsistenciaAlumnos === 'object') {
         dbAsistenciaAlumnos = estadoObj.EST118_dbAsistenciaAlumnos;
@@ -816,8 +951,8 @@
             EST118_asignaturasPorGrado: asignaturasPorGrado,
             EST118_dbRangosConfig: dbRangosConfig,
             EST118_dbOrganizacionEscolar: dbOrganizacionEscolar,
-            est118_director_nombre: leerTextoStorage_('est118_director_nombre', dbMembrete?.director || ''),
-            est118_trabajo_social_nombre: leerTextoStorage_('est118_trabajo_social_nombre', '')
+            est118_director_nombre: leerTextoStorage_('est118_director_nombre', _obtenerNombreDirectorPorPerfil_()),
+            est118_trabajo_social_nombre: leerTextoStorage_('est118_trabajo_social_nombre', _obtenerNombreTSPorPerfil_())
           };
         case 'documentos_institucionales':
           return { EST118_dbDocumentosInstitucionales: _obtenerDocumentosInstLimpiasParaNube_() };
@@ -838,7 +973,11 @@
           return { EST118_dbFichasDescriptivas: dbFichasDescriptivas, EST118_bancoOpcionesFichas: bancoOpcionesFichas, EST118_dbBancoPersonalDocentes: dbBancoPersonalDocentes };
         case 'fichas_alumnos':
           dbFichasAlumnos = Object.assign({}, dbFichasAlumnos || {}, construirMapaFichasAlumnosDesdeLocal_());
-          return { EST118_dbFichasAlumnos: dbFichasAlumnos };
+          return {
+            EST118_dbFichasAlumnos: dbFichasAlumnos,
+            [KEY_INDICE_FICHAS_MAESTRO]: safeGet(KEY_INDICE_FICHAS_MAESTRO, {}),
+            [KEY_BACKUPS_CICLO_FICHAS]: safeGet(KEY_BACKUPS_CICLO_FICHAS, {})
+          };
         case 'asistencia_alumnos':
           dbAsistenciaAlumnos = Object.assign({}, dbAsistenciaAlumnos || {}, construirMapaAsistenciasDesdeLocal_());
           return { EST118_dbAsistenciaAlumnos: dbAsistenciaAlumnos };
@@ -990,6 +1129,7 @@
         programarSyncModulo('auditoria', { EST118_dbHistorialAuditoria: dbHistorialAuditoria }, 600);
       } catch (e) {}
     }
+
     const encabezadoConfigDefault = {
       textoPlataforma: 'Escuela Secundaria Técnica 118 “Ignacio de la Llave”\nCCT: 19DST0118E | ZONA 11 - REGIÓN 7 | Linares, N. L.',
       textoDocumento: 'ESCUELA SECUNDARIA TÉCNICA 118 “IGNACIO DE LA LLAVE”\nCCT: 19DST0118E | ZONA 11 - REGIÓN 7 | Linares, N. L.',
@@ -1502,7 +1642,6 @@
       sincronizarLogosInstitucionales();
       if (typeof actualizarVistaPreviaFichaCanalizacionTS === 'function') actualizarVistaPreviaFichaCanalizacionTS();
     }
-
     function guardarLogosCanalizacion() {
       previsualizarLogosCanalizacion();
       guardarModuloLocalYNube('membrete_y_logos');
@@ -1636,12 +1775,10 @@
         const dataUrl = ev.target.result;
         _asegurarEstructuraLogos_();
 
-        // 1. Vista previa inmediata en memoria mientras sube a Google Drive
         if (!window._logosDataUrlCache[seccion]) window._logosDataUrlCache[seccion] = { se: '', escuela: '' };
         window._logosDataUrlCache[seccion][lado] = dataUrl;
         _refrescarSeccionLogoUI_(seccion);
 
-        // 2. Subida a Google Drive para persistencia compartida
         try {
           const resDrive = await subirArchivoADrive({
             nombre: `logo_${seccion}_${lado}_${Date.now()}_${file.name}`,
@@ -1742,11 +1879,16 @@
       return String(currentUser?.role || '').trim().toLowerCase() === 'coordinador';
     }
 
+    function esRolDirectivo() {
+      const r = String(currentUser?.role || '').trim().toLowerCase();
+      return r === 'directivo' || r === 'director';
+    }
+
     function verificarSesionORenderizar() {
       actualizarInfoUsuarioUI();
       if (!currentUser || !dbDocentesUsers[currentUser.user]) {
         renderLoginScreen();
-      } else if (currentUser.role === 'Directivo' || esRolCoordinador()) {
+      } else if (esRolDirectivo() || esRolCoordinador()) {
         renderPanelDirectivo();
       } else {
         renderPanelPorRol(currentUser.role);
@@ -1788,13 +1930,14 @@
         return alert('⚠️ Usuario o contraseña incorrectos.');
       }
 
+      const esDir = usr.role === 'Directivo' || usr.role === 'Director';
       currentUser = {
         user: u,
         name: usr.nombre,
         titulo: usr.titulo || '',
         role: usr.role,
         esEncargadoDocentes: !!usr.esEncargadoDocentes,
-        puedeConfigurar: usr.role === 'Directivo' ? (u === 'arturo' || !!usr.puedeConfigurar) : false
+        puedeConfigurar: esDir ? (u === 'arturo' || usr.role === 'Director' || !!usr.puedeConfigurar) : false
       };
 
       safeSet('EST118_currentUser', currentUser);
@@ -1870,7 +2013,7 @@
       if (!main) return;
 
       const esCoordinador = esRolCoordinador();
-      const puedeConfig = !esCoordinador && (currentUser.user === 'arturo' || currentUser.puedeConfigurar);
+      const puedeConfig = !esCoordinador && (currentUser.user === 'arturo' || currentUser.role === 'Director' || currentUser.puedeConfigurar);
 
       main.innerHTML = `
         <div class="space-y-6">
@@ -1881,7 +2024,7 @@
           <div class="bg-gray-50 p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-xs font-extrabold text-red-800 uppercase">${esCoordinador ? '🧭 Panel de Coordinación' : '⚙️ Panel General Directivo'}</h2>
             <div class="flex flex-wrap gap-1.5 text-xs">
-              <button type="button" onclick="switchDirectivoTab('tabCE')" id="btnTabCE" class="px-3.5 py-2 font-bold rounded-xl bg-red-800 text-white shadow">🏫 Control Escolar</button>
+              <button type="button" onclick="switchDirectivoTab('tabCE')" id="btnTabCE" class="px-3.5 py-2 font-bold rounded-xl bg-red-800 text-white shadow">${esCoordinador ? '📊 Concentrado y Reportes' : '🏫 Control Escolar'}</button>
               ${!esCoordinador ? `
                 <button type="button" onclick="switchDirectivoTab('tabTS')" id="btnTabTS" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🤝 Trabajo Social</button>
                 <button type="button" onclick="switchDirectivoTab('tabPref')" id="btnTabPref" class="px-3.5 py-2 font-bold rounded-xl bg-gray-200 text-gray-700">🚨 Prefectura</button>
@@ -1972,10 +2115,11 @@
       }
 
       cargarMembreteEnHeader();
-      actualizarSelectorGradoGrupoPadronCE();
-      inicializarFiltrosReportesCE();
-
-      if (!esCoordinador) {
+      if (esCoordinador) {
+        inicializarFiltrosReportesCE();
+      } else {
+        actualizarSelectorGradoGrupoPadronCE();
+        inicializarFiltrosReportesCE();
         inicializarFiltrosDocente();
         if (typeof inicializarReportesDocenteTab === 'function') inicializarReportesDocenteTab();
         if (typeof inicializarModuloIncidenciasUI === 'function') inicializarModuloIncidenciasUI();
@@ -1991,7 +2135,7 @@
       const main = document.getElementById('mainContent');
       if (!main) return;
 
-      if (esRolCoordinador()) {
+      if (esRolCoordinador() || esRolDirectivo()) {
         renderPanelDirectivo();
         return;
       }
@@ -2047,7 +2191,7 @@
 
     function switchDirectivoTab(tab) {
       const esCoordinador = esRolCoordinador();
-      const puedeConfig = !esCoordinador && (currentUser.user === 'arturo' || currentUser.puedeConfigurar);
+      const puedeConfig = !esCoordinador && (currentUser.user === 'arturo' || currentUser.role === 'Director' || currentUser.puedeConfigurar);
       const tabsPermitidasCoord = ['tabCE', 'tabIncidencias', 'tabPlaneaciones'];
 
       if (esCoordinador && !tabsPermitidasCoord.includes(tab)) {
@@ -2115,7 +2259,10 @@
         if (typeof inicializarReportesDocenteTab === 'function') inicializarReportesDocenteTab();
         if (typeof inicializarModuloIncidenciasUI === 'function') inicializarModuloIncidenciasUI();
       }
-      if (tab === 'tabCE') { actualizarSelectorGradoGrupoPadronCE(); inicializarFiltrosReportesCE(); }
+      if (tab === 'tabCE') {
+        if (!esCoordinador) actualizarSelectorGradoGrupoPadronCE();
+        inicializarFiltrosReportesCE();
+      }
       if (tab === 'tabIncidencias' && typeof cargarPanelDirectivoIncidencias === 'function') {
         cargarPanelDirectivoIncidencias();
       }
@@ -2152,6 +2299,7 @@
         if (inp) inp.value = '';
       }
     }
+
     function _escBase(s) {
       return String(s || '')
         .replace(/&/g, '&amp;')
@@ -2440,16 +2588,19 @@
 
     function obtenerHTMLControlEscolar() {
       const cicloSel = window.ceCicloSeleccionado || cicloActivo;
+      const esCoord = esRolCoordinador();
       return `
         <div class="space-y-6 text-xs">
+          ${!esCoord ? `
           <div class="flex flex-wrap gap-2 border-b pb-3">
             <button type="button" onclick="switchSubCE('cePadron')" id="btnSubCEPadron" class="px-3.5 py-1.5 font-bold rounded-lg bg-red-800 text-white shadow">👥 Padrón de Alumnos</button>
             <button type="button" onclick="switchSubCE('ceReportes')" id="btnSubCEReportes" class="px-3.5 py-1.5 font-bold rounded-lg bg-gray-200 text-gray-700">📊 Concentrado y Reportes</button>
             <button type="button" onclick="switchSubCE('ceConstancia')" id="btnSubCEConstancia" class="px-3.5 py-1.5 font-bold rounded-lg bg-gray-200 text-gray-700">📄 Constancia de Estudios</button>
             <button type="button" onclick="switchSubCE('ceCargaHoraria')" id="btnSubCECargaHoraria" class="px-3.5 py-1.5 font-bold rounded-lg bg-gray-200 text-gray-700">📚 Carga Horaria de Asignaturas</button>
           </div>
+          ` : ''}
 
-          <div id="subCEPadron" class="bg-gray-50 p-5 rounded-xl border space-y-4">
+          <div id="subCEPadron" class="bg-gray-50 p-5 rounded-xl border space-y-4 ${esCoord ? 'hidden' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-bold uppercase text-red-800 text-sm">👥 Padrón de Alumnos por Grupo (${_escBase(cicloSel)})</h4>
               <div id="padronResumenContador" class="bg-white px-3 py-1.5 rounded-lg border font-bold text-gray-700 hidden text-xs"></div>
@@ -2474,7 +2625,7 @@
             </div>
           </div>
 
-          <div id="subCEReportes" class="bg-gray-50 p-5 rounded-xl border space-y-4 hidden">
+          <div id="subCEReportes" class="bg-gray-50 p-5 rounded-xl border space-y-4 ${esCoord ? '' : 'hidden'}">
             <h4 class="font-bold uppercase text-red-800 text-sm">📊 Concentrado General de Calificaciones y Faltas</h4>
 
             <div class="bg-white p-4 rounded-xl border space-y-3 max-w-xl">
@@ -2657,6 +2808,8 @@
     }
 
     function switchSubCE(sub) {
+      if (esRolCoordinador()) sub = 'ceReportes';
+
       const paneles = {
         cePadron: 'subCEPadron',
         ceReportes: 'subCEReportes',
@@ -3133,7 +3286,6 @@
         </table>
       `;
     }
-
     function recalcularSabanaDinamica(input) {
       const tr = input.closest('tr');
       if (!tr) return;
@@ -3330,6 +3482,7 @@
       win.document.write(htmlPrint);
       win.document.close();
     }
+
     function _escConstancia(s) {
       return _escBase(s);
     }
@@ -3341,10 +3494,7 @@
     function _obtenerDirectorConstanciaActual() {
       const inputEl = document.getElementById('ceConstanciaDirectorInput');
       if (inputEl && _limpiarNombrePersona_(inputEl.value)) return _limpiarNombrePersona_(inputEl.value);
-      const guardado = leerTextoStorage_('est118_director_nombre', '');
-      if (guardado) return guardado;
-      if (typeof dbMembrete !== 'undefined' && dbMembrete?.director) return _limpiarNombrePersona_(dbMembrete.director, 'Mtro. Edgar Manuel Oviedo Aguilar');
-      return 'Mtro. Edgar Manuel Oviedo Aguilar';
+      return _obtenerNombreDirectorPorPerfil_();
     }
 
     function fijarDirectorConstancia() {
@@ -3527,7 +3677,7 @@
       }
 
       if (inputDirector && !_limpiarNombrePersona_(inputDirector.value)) {
-        inputDirector.value = leerTextoStorage_('est118_director_nombre', dbMembrete?.director || 'Mtro. Edgar Manuel Oviedo Aguilar');
+        inputDirector.value = _obtenerNombreDirectorPorPerfil_();
       }
 
       if (!selGrupo) return;
@@ -3805,7 +3955,7 @@
         let htmlDoc = '';
         for (let uKey in dbDocentesUsers) {
           const usr = dbDocentesUsers[uKey];
-          if (usr.role === 'Docente' || usr.role === 'Directivo') {
+          if (usr.role === 'Docente' || usr.role === 'Directivo' || usr.role === 'Director') {
             htmlDoc += `<option value="${_escAttrBase(uKey)}">${_escBase(usr.nombre)} (${_escBase(usr.role)})</option>`;
           }
         }
@@ -4306,7 +4456,7 @@
       const gruposList = obtenerGruposPorCiclo(cicloSel);
       let docentesLista = [];
       for (let uKey in dbDocentesUsers) {
-        if (dbDocentesUsers[uKey].role === 'Docente' || dbDocentesUsers[uKey].role === 'Directivo') {
+        if (dbDocentesUsers[uKey].role === 'Docente' || dbDocentesUsers[uKey].role === 'Directivo' || dbDocentesUsers[uKey].role === 'Director') {
           docentesLista.push({ key: uKey, nombre: dbDocentesUsers[uKey].nombre });
         }
       }
@@ -4527,7 +4677,6 @@
       guardarModuloLocalYNube('config_general');
       alert('✅ Calendarización de Asambleas Escolares guardada en Google Drive.');
     }
-
     function obtenerHTMLOrganizacionEscolarDocenteVista() {
       const orgData = dbOrganizacionEscolar[cicloActivo] || { asesores: {}, honores: {}, periodico: {}, asambleas: {} };
       const gruposList = obtenerGruposPorCiclo(cicloActivo);
@@ -4588,6 +4737,7 @@
       const el = document.getElementById('subTabDocOrgContainer');
       if (el) el.innerHTML = obtenerHTMLOrganizacionEscolarDocenteVista();
     }
+
     function obtenerHTMLConfiguracion() {
       const cicloSel = cicloActivo;
       return `
@@ -4599,6 +4749,7 @@
             <button type="button" onclick="switchConfigSubTab('subConfigCredenciales')" id="btnSubConfigCredenciales" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">Credenciales</button>
             <button type="button" onclick="switchConfigSubTab('subConfigAuditoria')" id="btnSubConfigAuditoria" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">📋 Bitácora e Historial</button>
             <button type="button" onclick="switchConfigSubTab('subConfigRespaldos')" id="btnSubConfigRespaldos" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">Respaldo</button>
+            <button type="button" onclick="switchConfigSubTab('subConfigPromocionFichas')" id="btnSubConfigPromocionFichas" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">🔁 Promoción y Backup</button>
           </div>
 
           <div id="subConfigCicloEstructura" class="space-y-6 text-xs">
@@ -4956,7 +5107,7 @@
                 <h5 class="font-bold text-gray-800 uppercase border-b pb-1">👤 Registrar / Editar Usuario</h5>
                 <input type="hidden" id="editandoUsuarioOriginalKey" value="">
                 <div><label class="block font-bold text-gray-700 mb-1">Usuario / Clave (ID único):</label><input type="text" id="nuevoUsuarioClave" placeholder="ej. arturo" class="w-full p-2 border rounded-lg font-semibold text-center"></div>
-                <div><label class="block font-bold text-gray-700 mb-1">Nombre Completo:</label><input type="text" id="nuevoUsuarioNombre" placeholder="ej. Mtro. Arturo" class="w-full p-2 border rounded-lg font-semibold text-left"></div>
+                <div><label class="block font-bold text-gray-700 mb-1">Nombre Completo:</label><input type="text" id="nuevoUsuarioNombre" placeholder="ej. Mtro. Edgar Manuel Oviedo Aguilar" class="w-full p-2 border rounded-lg font-semibold text-left"></div>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block font-bold text-gray-700 mb-1">Rol:</label>
@@ -4966,6 +5117,7 @@
                       <option value="Prefecto">Prefecto</option>
                       <option value="Trabajo Social">Trabajo Social</option>
                       <option value="Coordinador">Coordinador</option>
+                      <option value="Director">Director</option>
                       <option value="Directivo">Directivo</option>
                     </select>
                   </div>
@@ -5040,11 +5192,78 @@
               </div>
             </div>
           </div>
+
+          <div id="subConfigPromocionFichas" class="bg-gray-50 p-5 rounded-xl border space-y-5 hidden text-xs max-w-4xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <div>
+                <h4 class="font-bold uppercase text-red-800 text-sm">🔁 Respaldo de Fichas y Promoción Selectiva de Ciclo</h4>
+                <p class="text-[11px] text-gray-600">Congela las fichas del ciclo saliente y rastrea por alumno (1° → 2° y 2° → 3°) sin arrastrar bajas por error.</p>
+              </div>
+              <button type="button" onclick="renderizarPanelPromocionFichasConfig()" class="px-3 py-1.5 rounded-lg bg-white border font-bold text-gray-700 hover:bg-gray-100">🔄 Actualizar</button>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border space-y-2">
+              <div class="font-extrabold text-gray-800 uppercase text-[11px]">Flujo operativo recomendado cada fin de ciclo</div>
+              <ol class="list-decimal list-inside space-y-1 text-gray-700 font-medium">
+                <li><b>Congelar respaldo:</b> guarda el snapshot del ciclo saliente (ej. <code>2026-2027</code>) y descarga el <code>.json</code> desde <b>Respaldo</b>.</li>
+                <li><b>Cargar padrón nuevo:</b> captura <code>2°</code> con los alumnos promovidos de <code>1°</code> y <code>3°</code> con los de <code>2°</code>; los alumnos de baja simplemente no se incluyen.</li>
+                <li><b>Promover fichas (1°→2° / 2°→3°):</b> ejecuta el rastreo selectivo abajo para vincular las fichas previas a su nuevo grupo y ciclo; revisa aparte cualquier <b>homónimo</b>.</li>
+                <li><b>Confirmar en Trabajo Social:</b> abre <b>Ficha del Alumno</b>; cada ficha rescatada mostrará su origen y al pulsar <b>Guardar Ficha</b> quedará fijada en el nuevo ciclo.</li>
+              </ol>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="bg-white p-4 rounded-xl border space-y-3">
+                <h5 class="font-bold text-red-800 uppercase">1. Snapshot / Backup por Ciclo</h5>
+                <div>
+                  <label for="cfgBackupCicloOrigen" class="block font-bold text-gray-700 mb-1">Ciclo a respaldar:</label>
+                  <select id="cfgBackupCicloOrigen" class="w-full p-2 border rounded-lg font-bold bg-gray-50">
+                    ${ciclosDisponibles.map(c => `<option value="${_escAttrBase(c)}" ${c === cicloActivo ? 'selected' : ''}>${_escBase(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <button type="button" onclick="ejecutarBackupFichasDesdeConfig()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2.5 rounded-xl shadow">📸 Crear Backup de Fichas del Ciclo</button>
+                <div id="listaBackupsFichasConfig" class="space-y-1.5 pt-2 border-t text-[11px] text-gray-600"></div>
+              </div>
+
+              <div class="bg-white p-4 rounded-xl border space-y-3">
+                <h5 class="font-bold text-emerald-800 uppercase">2. Rastreo y Promoción Selectiva (1°→2° / 2°→3°)</h5>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="cfgPromoCicloOrigen" class="block font-bold text-gray-700 mb-1">Ciclo origen:</label>
+                    <select id="cfgPromoCicloOrigen" onchange="previsualizarPromocionFichasConfig()" class="w-full p-2 border rounded-lg font-bold bg-gray-50">
+                      ${ciclosDisponibles.map(c => `<option value="${_escAttrBase(c)}">${_escBase(c)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="cfgPromoCicloDestino" class="block font-bold text-gray-700 mb-1">Ciclo destino:</label>
+                    <select id="cfgPromoCicloDestino" onchange="previsualizarPromocionFichasConfig()" class="w-full p-2 border rounded-lg font-bold bg-gray-50">
+                      ${ciclosDisponibles.map(c => `<option value="${_escAttrBase(c)}" ${c === cicloActivo ? 'selected' : ''}>${_escBase(c)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <button type="button" onclick="previsualizarPromocionFichasConfig()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 rounded-xl shadow">🔍 Rastrear Coincidencias y Homónimos</button>
+                <button type="button" onclick="aplicarPromocionFichasSeleccionadas()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl shadow">✅ Promover Fichas Seleccionadas</button>
+              </div>
+            </div>
+
+            <div id="previewPromocionFichasConfig" class="bg-white p-4 rounded-xl border space-y-2">
+              <p class="text-gray-400 text-center py-3">Haz clic en "Rastrear Coincidencias y Homónimos" para revisar qué fichas pasarán al ciclo destino.</p>
+            </div>
+          </div>
         </div>
       `;
     }
+
     function switchConfigSubTab(subId) {
-      const ids = ['subConfigCicloEstructura', 'subConfigGruposPrefectos', 'subConfigRangoFichas', 'subConfigCredenciales', 'subConfigAuditoria', 'subConfigRespaldos'];
+      const ids = [
+        'subConfigCicloEstructura',
+        'subConfigGruposPrefectos',
+        'subConfigRangoFichas',
+        'subConfigCredenciales',
+        'subConfigAuditoria',
+        'subConfigRespaldos',
+        'subConfigPromocionFichas'
+      ];
       ids.forEach(s => document.getElementById(s)?.classList.add('hidden'));
 
       if (document.getElementById(subId)) {
@@ -5059,6 +5278,7 @@
         if (subId === 'subConfigGruposPrefectos') renderizarGruposPrefectosConfig();
         if (subId === 'subConfigCredenciales') renderizarListaUsuariosConfig();
         if (subId === 'subConfigAuditoria') renderizarTablaHistorialAuditoria();
+        if (subId === 'subConfigPromocionFichas') renderizarPanelPromocionFichasConfig();
       }
 
       ids.forEach(s => {
@@ -5085,7 +5305,7 @@
         }
       }
       if (contenedorCheckDir) {
-        if (rol === 'Directivo') contenedorCheckDir.classList.remove('hidden');
+        if (rol === 'Directivo' || rol === 'Director') contenedorCheckDir.classList.remove('hidden');
         else {
           contenedorCheckDir.classList.add('hidden');
           const chk = document.getElementById('nuevoUsuarioPuedeConfigurar');
@@ -5417,7 +5637,7 @@
       const rol = document.getElementById('nuevoUsuarioRol').value;
       const pass = document.getElementById('nuevoUsuarioPass').value.trim();
       const esEncargadoDocentes = rol === 'Prefecto' ? document.getElementById('nuevoUsuarioEncargadoDocentes').checked : false;
-      const puedeConfigurar = rol === 'Directivo' ? document.getElementById('nuevoUsuarioPuedeConfigurar').checked : false;
+      const puedeConfigurar = (rol === 'Directivo' || rol === 'Director') ? document.getElementById('nuevoUsuarioPuedeConfigurar').checked : false;
       const originalKey = document.getElementById('editandoUsuarioOriginalKey').value.trim();
 
       if (!clave || !nombre || !pass) return alert('Por favor complete todos los campos.');
@@ -5432,6 +5652,16 @@
       }
 
       dbDocentesUsers[clave] = { nombre, pass, role: rol, esEncargadoDocentes, puedeConfigurar, titulo: tituloPrevio };
+
+      if (rol === 'Director') {
+        if (dbMembrete && typeof dbMembrete === 'object') dbMembrete.director = nombre;
+        safeSet('est118_director_nombre', nombre);
+        programarSyncModulo('config_general');
+      } else if (rol === 'Trabajo Social') {
+        safeSet('est118_trabajo_social_nombre', nombre);
+        programarSyncModulo('config_general');
+      }
+
       guardarModuloLocalYNube('usuarios_carga');
       alert(`✅ Credencial para "${nombre}" guardada en Google Drive.`);
 
@@ -5451,7 +5681,9 @@
 
       verificarCambioRolCredencial();
       if (usr.role === 'Prefecto') document.getElementById('nuevoUsuarioEncargadoDocentes').checked = !!usr.esEncargadoDocentes;
-      if (usr.role === 'Directivo') document.getElementById('nuevoUsuarioPuedeConfigurar').checked = (uKey === 'arturo' || !!usr.puedeConfigurar);
+      if (usr.role === 'Directivo' || usr.role === 'Director') {
+        document.getElementById('nuevoUsuarioPuedeConfigurar').checked = (uKey === 'arturo' || usr.role === 'Director' || !!usr.puedeConfigurar);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -5493,8 +5725,8 @@
       const contadorContainer = document.getElementById('contadorPersonalPorRol');
       if (!container) return;
 
-      const ordenRoles = { 'Docente': 1, 'Equipo Administrativo': 2, 'Prefecto': 3, 'Trabajo Social': 4, 'Coordinador': 5, 'Directivo': 6 };
-      let conteoRoles = { 'Docente': 0, 'Equipo Administrativo': 0, 'Prefecto': 0, 'Trabajo Social': 0, 'Coordinador': 0, 'Directivo': 0 };
+      const ordenRoles = { 'Docente': 1, 'Equipo Administrativo': 2, 'Prefecto': 3, 'Trabajo Social': 4, 'Coordinador': 5, 'Director': 6, 'Directivo': 7 };
+      let conteoRoles = { 'Docente': 0, 'Equipo Administrativo': 0, 'Prefecto': 0, 'Trabajo Social': 0, 'Coordinador': 0, 'Director': 0, 'Directivo': 0 };
 
       let llavesOrdenadas = Object.keys(dbDocentesUsers).sort((a, b) => {
         let pesoA = ordenRoles[dbDocentesUsers[a].role] || 99;
@@ -5514,6 +5746,7 @@
           <span>🚨 Prefectos: <b>${conteoRoles['Prefecto']}</b></span>
           <span>🤝 Trabajo Social: <b>${conteoRoles['Trabajo Social']}</b></span>
           <span>🧭 Coordinadores: <b>${conteoRoles['Coordinador']}</b></span>
+          <span>🏛️ Director: <b>${conteoRoles['Director']}</b></span>
           <span>👑 Directivos: <b>${conteoRoles['Directivo']}</b></span>
           <span>👥 Total Personal: <b>${Object.keys(dbDocentesUsers).length}</b></span>
         `;
@@ -5523,7 +5756,7 @@
       llavesOrdenadas.forEach(uKey => {
         const usr = dbDocentesUsers[uKey];
         let badgeEncargado = (usr.role === 'Prefecto' && usr.esEncargadoDocentes) ? `<br><span class="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-extrabold">Encargado Asistencia Personal</span>` : '';
-        let badgeConfig = (usr.role === 'Directivo' && (uKey === 'arturo' || usr.puedeConfigurar)) ? `<br><span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-extrabold">Acceso a Configuración</span>` : '';
+        let badgeConfig = ((usr.role === 'Directivo' || usr.role === 'Director') && (uKey === 'arturo' || usr.role === 'Director' || usr.puedeConfigurar)) ? `<br><span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-extrabold">Acceso a Configuración</span>` : '';
 
         html += `
           <tr>
@@ -5546,7 +5779,7 @@
 
     function exportarBaseDeDatosTotal() {
       const respaldo = {
-        version: "7.0",
+        version: "1.0",
         fechaRespaldo: new Date().toISOString(),
         ...recolectarEstadoCompleto()
       };
@@ -5589,6 +5822,8 @@
             EST118_dbRangosConfig: d.EST118_dbRangosConfig || d.dbRangosConfig || dbRangosConfig,
             EST118_dbFichasDescriptivas: d.EST118_dbFichasDescriptivas || d.dbFichasDescriptivas || {},
             EST118_dbFichasAlumnos: d.EST118_dbFichasAlumnos || d.dbFichasAlumnos || {},
+            EST118_fichas_maestro_v1: d.EST118_fichas_maestro_v1 || safeGet(KEY_INDICE_FICHAS_MAESTRO, {}),
+            EST118_backups_ciclo_fichas_v1: d.EST118_backups_ciclo_fichas_v1 || safeGet(KEY_BACKUPS_CICLO_FICHAS, {}),
             EST118_dbAsistenciaAlumnos: d.EST118_dbAsistenciaAlumnos || d.dbAsistenciaAlumnos || {},
             EST118_bancoOpcionesFichas: d.EST118_bancoOpcionesFichas || d.bancoOpcionesFichas || bancoOpcionesFichas,
             EST118_dbBancoPersonalDocentes: d.EST118_dbBancoPersonalDocentes || d.dbBancoPersonalDocentes || {},
@@ -5627,7 +5862,6 @@
       };
       reader.readAsText(inputEl.files[0]);
     }
-
     function obtenerHTMLModuloDocentesCompleto() {
       return `
         <div class="space-y-4">
@@ -5822,10 +6056,11 @@
         </div>
       `;
     }
+
     function obtenerAsignaturasAsignadasDocenteActual(cicloSel = cicloActivo) {
       if (!currentUser) return [];
 
-      if (currentUser.role === 'Directivo' || currentUser.user === 'arturo' || esRolCoordinador()) {
+      if (esRolDirectivo() || currentUser.user === 'arturo' || esRolCoordinador()) {
         const todas = new Set();
         if (typeof asignaturasPorGrado !== 'undefined' && asignaturasPorGrado) {
           Object.values(asignaturasPorGrado).forEach(arr => {
@@ -5870,7 +6105,7 @@
 
       const todosGruposCiclo = obtenerGruposPorCiclo(cicloSel).map(g => String(g).trim()).filter(Boolean);
 
-      if (currentUser.role === 'Directivo' || currentUser.user === 'arturo' || esRolCoordinador()) {
+      if (esRolDirectivo() || currentUser.user === 'arturo' || esRolCoordinador()) {
         return filtrarGruposPorGradosDeAsignatura(todosGruposCiclo, asignatura);
       }
 
@@ -6708,7 +6943,6 @@
       win.document.close();
       win.focus();
     }
-
     function formatearNombreConTituloDocente(valorDocente) {
       const raw = _limpiarNombrePersona_(valorDocente, '');
       if (!raw) return '';
@@ -7065,7 +7299,7 @@
       const lbl = document.getElementById('contadorMisPlaneaciones');
       if (!cont) return;
 
-      const esAdmin = currentUser?.role === 'Directivo' || currentUser?.user === 'arturo';
+      const esAdmin = esRolDirectivo() || currentUser?.user === 'arturo';
       const lista = dbPlaneaciones.filter(p => p.ciclo === cicloActivo && (esAdmin || p.docenteKey === currentUser?.user));
       if (lbl) lbl.textContent = `${lista.length} planeación(es)`;
 
@@ -7638,21 +7872,11 @@
     }
 
     function _obtenerNombreTSLimpio_() {
-      const guardado = leerTextoStorage_('est118_trabajo_social_nombre', '');
-      if (guardado) return guardado;
-      if (currentUser && String(currentUser.role || '').toLowerCase().includes('trabajo social')) {
-        const nom = _limpiarNombrePersona_(currentUser.name || currentUser.nombre || '', '');
-        if (nom) return nom;
-      }
-      return '';
+      return _obtenerNombreTSPorPerfil_();
     }
 
     function _obtenerDirectorLimpioTS_() {
-      const guardado = leerTextoStorage_('est118_director_nombre', '');
-      if (guardado) return guardado;
-      const memDir = _limpiarNombrePersona_(dbMembrete?.director || '', '');
-      if (memDir) return memDir;
-      return 'Mtro. Edgar Manuel Oviedo Aguilar';
+      return _obtenerNombreDirectorPorPerfil_();
     }
 
     function _formatearFechaLargaES_(fechaISO) {
@@ -8781,7 +9005,7 @@
       actualizarVistaPreviaCartaCompromisoTS();
     }
 
-   function generarHTMLDocumentoCartaCompromisoTS() {
+    function generarHTMLDocumentoCartaCompromisoTS() {
       const alumno = _limpiarNombreSinNLTS(document.getElementById('tsCartaAlumnoNombre')?.value || '') || 'ALDAPE IBARRA LINDA MONSERRAT';
       const grupo = (document.getElementById('tsCartaGrupoTexto')?.value || '1°A').trim();
       const nl = (document.getElementById('tsCartaNLTexto')?.value || '1').trim();
@@ -9037,7 +9261,6 @@
       win.document.write(_envolverDocumentoOficialHoja(generarHTMLDocumentoCitatorioTS(), 'Citatorio - EST 118', true));
       win.document.close();
     }
-
     // =========================================================================
     // FICHA DE CANALIZACIÓN (ANEXO 3 — NO TABULAR, EDITABLE SOBRE LÍNEAS)
     // =========================================================================
@@ -9275,6 +9498,7 @@
       `);
       win.document.close();
     }
+
     function obtenerAlumnosDelGrupoParaExpedienteTS(grupo, cicloSel) {
       const mapa = new Map();
       const agregar = (nombre, nl) => {
@@ -9621,6 +9845,236 @@
       renderizarExpedientePestanaTS();
     }
 
+    // =========================================================================
+    // MOTOR DE BACKUP, ÍNDICE MAESTRO Y PROMOCIÓN SELECTIVA DE FICHAS (1°→2° / 2°→3°)
+    // =========================================================================
+    window._promoFichasCandidatos = window._promoFichasCandidatos || [];
+
+    function _normalizarLlaveAlumnoFicha_(nombre, curpOMatricula = '') {
+      const curp = String(curpOMatricula || '').trim().toUpperCase();
+      if (curp) return `ID_${curp}`;
+      const nom = _limpiarNombreSinNLTS(nombre)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .replace(/\s+/g, '_')
+        .trim()
+        .toUpperCase();
+      return nom ? `NOM_${nom}` : '';
+    }
+
+    function _recolectarFichasDeCiclo_(cicloTarget) {
+      const backups = safeGet(KEY_BACKUPS_CICLO_FICHAS, {});
+      const mapa = Object.assign({}, construirMapaFichasAlumnosDesdeLocal_(), dbFichasAlumnos || {});
+      const resultado = {};
+
+      Object.entries(mapa).forEach(([clave, val]) => {
+        if (clave.startsWith(`EST118_ficha_alumno_${cicloTarget}_`) && val && typeof val === 'object') {
+          resultado[clave] = Object.assign({}, val);
+        }
+      });
+
+      if (Object.keys(resultado).length === 0 && backups[cicloTarget]?.fichas) {
+        Object.assign(resultado, backups[cicloTarget].fichas);
+      }
+      return resultado;
+    }
+
+    function crearBackupFichasCicloActual(cicloOrigen = cicloActivo) {
+      const backups = safeGet(KEY_BACKUPS_CICLO_FICHAS, {});
+      const alumnosCiclo = (Array.isArray(dbAlumnos) ? dbAlumnos : []).filter(a => !a.ciclo || a.ciclo === cicloOrigen);
+      const fichasCiclo = _recolectarFichasDeCiclo_(cicloOrigen);
+
+      backups[cicloOrigen] = {
+        fechaBackup: new Date().toISOString(),
+        ciclo: cicloOrigen,
+        totalAlumnos: alumnosCiclo.length,
+        totalFichas: Object.keys(fichasCiclo).length,
+        fichas: fichasCiclo
+      };
+
+      safeSet(KEY_BACKUPS_CICLO_FICHAS, backups);
+      guardarModuloLocalYNube('fichas_alumnos', {
+        EST118_dbFichasAlumnos: dbFichasAlumnos,
+        [KEY_INDICE_FICHAS_MAESTRO]: safeGet(KEY_INDICE_FICHAS_MAESTRO, {}),
+        [KEY_BACKUPS_CICLO_FICHAS]: backups
+      });
+      return backups[cicloOrigen];
+    }
+
+    function ejecutarBackupFichasDesdeConfig() {
+      const cicloSel = document.getElementById('cfgBackupCicloOrigen')?.value || cicloActivo;
+      const snap = crearBackupFichasCicloActual(cicloSel);
+      renderizarPanelPromocionFichasConfig();
+      alert(`✅ Backup creado para ${cicloSel}: ${snap.totalFichas} ficha(s) congeladas.`);
+    }
+
+    function buscarFichaPreviaRastreable_(alu, cicloActual) {
+      const indice = safeGet(KEY_INDICE_FICHAS_MAESTRO, {});
+      const llave = _normalizarLlaveAlumnoFicha_(alu?.nombre || alu?.name || '', alu?.curp || alu?.matricula || '');
+      if (llave && indice[llave]) {
+        return { origen: 'indice_maestro', datos: indice[llave] };
+      }
+
+      const gradoActual = parseInt(String(alu?.grado || '').trim(), 10);
+      const gradoAnterior = gradoActual > 1 ? String(gradoActual - 1) : '';
+      const nomBuscado = _limpiarNombreSinNLTS(alu?.nombre || alu?.name || '').toLowerCase();
+      if (!nomBuscado) return null;
+
+      const todas = Object.assign({}, construirMapaFichasAlumnosDesdeLocal_(), dbFichasAlumnos || {});
+      const candidatos = Object.entries(todas)
+        .filter(([clave, val]) => {
+          if (!val || typeof val !== 'object') return false;
+          if (clave.startsWith(`EST118_ficha_alumno_${cicloActual}_`)) return false;
+          const nomGuardado = _limpiarNombreSinNLTS(val.nombre || '').toLowerCase();
+          return nomGuardado === nomBuscado;
+        })
+        .map(([, val]) => val);
+
+      if (!candidatos.length) return null;
+
+      if (gradoAnterior) {
+        const matchGrado = candidatos.find(c => String(c.grupo || '').trim().startsWith(`${gradoAnterior}°`));
+        if (matchGrado) return { origen: 'ciclo_anterior_grado', datos: matchGrado };
+      }
+      return { origen: 'ciclo_anterior', datos: candidatos[0] };
+    }
+
+    function _obtenerCandidatosPromocion_(cicloOrigen, cicloDestino) {
+      const fichasOrigen = _recolectarFichasDeCiclo_(cicloOrigen);
+      const alumnosDestino = (Array.isArray(dbAlumnos) ? dbAlumnos : []).filter(a => String(a.ciclo || '') === String(cicloDestino) && !esAlumnoDeBaja(a));
+
+      const porNombre = new Map();
+      Object.entries(fichasOrigen).forEach(([clave, ficha]) => {
+        const nom = _limpiarNombreSinNLTS(ficha?.nombre || '').toLowerCase();
+        if (!nom) return;
+        const gradoPrev = parseInt(String(ficha?.grupo || '').trim(), 10) || 0;
+        if (!porNombre.has(nom)) porNombre.set(nom, []);
+        porNombre.get(nom).push({ clave, ficha, gradoPrev });
+      });
+
+      const candidatos = [];
+      alumnosDestino.forEach((alu, idx) => {
+        const grupoDest = _normalizarGrupoAlumno_(alu);
+        const gradoDest = parseInt(String(alu?.grado || grupoDest || '').trim(), 10) || 0;
+        const gradoEsperado = gradoDest > 1 ? gradoDest - 1 : 0;
+        const nom = _limpiarNombreSinNLTS(alu?.name || alu?.nombre || '').toLowerCase();
+        const matches = porNombre.get(nom) || [];
+        if (!matches.length) return;
+
+        const porGrado = gradoEsperado ? matches.filter(m => m.gradoPrev === gradoEsperado) : matches;
+        const elegidos = porGrado.length ? porGrado : matches;
+        const esHomonimo = matches.length > 1 || porGrado.length > 1;
+        const mejor = elegidos[0];
+        const idBase = alu.id || alu.matricula || alu.curp || `${grupoDest}_${idx + 1}`;
+        const claveDestino = _claveFichaAlumnoTS(cicloDestino, grupoDest, idBase);
+
+        candidatos.push({
+          alu,
+          grupoDest,
+          claveDestino,
+          fichaOrigen: mejor.ficha,
+          gradoOrigen: mejor.gradoPrev,
+          esHomonimo,
+          totalCoincidencias: matches.length,
+          autoMarcar: !esHomonimo
+        });
+      });
+
+      return candidatos;
+    }
+
+    function previsualizarPromocionFichasConfig() {
+      const cicloOrigen = document.getElementById('cfgPromoCicloOrigen')?.value || '';
+      const cicloDestino = document.getElementById('cfgPromoCicloDestino')?.value || '';
+      const cont = document.getElementById('previewPromocionFichasConfig');
+      if (!cont) return;
+
+      if (!cicloOrigen || !cicloDestino || cicloOrigen === cicloDestino) {
+        cont.innerHTML = '<p class="text-amber-700 font-bold text-center py-3">Elige un ciclo origen y un ciclo destino distintos.</p>';
+        return;
+      }
+
+      const candidatos = _obtenerCandidatosPromocion_(cicloOrigen, cicloDestino);
+      window._promoFichasCandidatos = candidatos;
+
+      if (!candidatos.length) {
+        cont.innerHTML = `<p class="text-gray-500 text-center py-3">No se encontraron fichas en <b>${_escBase(cicloOrigen)}</b> que coincidan con alumnos activos de <b>${_escBase(cicloDestino)}</b>.</p>`;
+        return;
+      }
+
+      const homonimos = candidatos.filter(c => c.esHomonimo).length;
+      cont.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
+          <div class="font-bold text-gray-800">Coincidencias detectadas: <span class="text-emerald-700">${candidatos.length}</span></div>
+          <div class="font-bold ${homonimos ? 'text-amber-700' : 'text-gray-500'}">Posibles homónimos (revisar): ${homonimos}</div>
+        </div>
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full border-collapse text-[11px]">
+            <thead><tr class="bg-gray-100 border-b text-left"><th class="p-2 w-10">Promover</th><th class="p-2">Alumno</th><th class="p-2">Origen (${_escBase(cicloOrigen)})</th><th class="p-2">Destino (${_escBase(cicloDestino)})</th><th class="p-2">Estado</th></tr></thead>
+            <tbody class="divide-y">
+              ${candidatos.map((c, i) => `
+                <tr class="${c.esHomonimo ? 'bg-amber-50/70' : ''}">
+                  <td class="p-2 text-center"><input type="checkbox" class="chk-promo-ficha" data-idx="${i}" ${c.autoMarcar ? 'checked' : ''}></td>
+                  <td class="p-2 font-bold">${_escBase(c.alu.name || c.alu.nombre || '')}</td>
+                  <td class="p-2">${_escBase(c.fichaOrigen.grupo || (c.gradoOrigen ? c.gradoOrigen + '°' : '-'))}</td>
+                  <td class="p-2 font-bold text-emerald-800">${_escBase(c.grupoDest || '-')}</td>
+                  <td class="p-2">${c.esHomonimo ? '<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">Homónimo</span>' : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Listo</span>'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function aplicarPromocionFichasSeleccionadas() {
+      const cicloDestino = document.getElementById('cfgPromoCicloDestino')?.value || cicloActivo;
+      const checks = Array.from(document.querySelectorAll('.chk-promo-ficha:checked'));
+      const candidatos = Array.isArray(window._promoFichasCandidatos) ? window._promoFichasCandidatos : [];
+      if (!checks.length) return alert('Selecciona al menos un alumno para promover su ficha.');
+
+      if (!dbFichasAlumnos || typeof dbFichasAlumnos !== 'object') dbFichasAlumnos = {};
+      const indice = safeGet(KEY_INDICE_FICHAS_MAESTRO, {});
+      let promovidas = 0;
+
+      checks.forEach(chk => {
+        const c = candidatos[Number(chk.dataset.idx)];
+        if (!c) return;
+        const copia = Object.assign({}, c.fichaOrigen, {
+          nombre: c.alu.name || c.alu.nombre || c.fichaOrigen.nombre,
+          grupo: c.grupoDest || c.fichaOrigen.grupo,
+          ciclo: cicloDestino,
+          promovidaDesde: c.fichaOrigen.grupo || ''
+        });
+        dbFichasAlumnos[c.claveDestino] = copia;
+        safeSet(c.claveDestino, copia);
+
+        const llave = _normalizarLlaveAlumnoFicha_(copia.nombre, c.alu.curp || c.alu.matricula || '');
+        if (llave) indice[llave] = Object.assign({}, copia, { actualizadoEn: new Date().toISOString() });
+        promovidas++;
+      });
+
+      safeSet(KEY_INDICE_FICHAS_MAESTRO, indice);
+      guardarModuloLocalYNube('fichas_alumnos', {
+        EST118_dbFichasAlumnos: dbFichasAlumnos,
+        [KEY_INDICE_FICHAS_MAESTRO]: indice,
+        [KEY_BACKUPS_CICLO_FICHAS]: safeGet(KEY_BACKUPS_CICLO_FICHAS, {})
+      });
+      registrarActividadAuditoria('Promovió Fichas de Alumnos', `Se promovieron ${promovidas} ficha(s) al ciclo ${cicloDestino}.`);
+      alert(`✅ ${promovidas} ficha(s) promovida(s) a ${cicloDestino}.`);
+    }
+
+    function renderizarPanelPromocionFichasConfig() {
+      const listaCont = document.getElementById('listaBackupsFichasConfig');
+      if (!listaCont) return;
+      const backups = safeGet(KEY_BACKUPS_CICLO_FICHAS, {});
+      const ciclos = Object.keys(backups).sort().reverse();
+      listaCont.innerHTML = ciclos.length
+        ? ciclos.map(c => `<div>• <b>${_escBase(c)}</b>: ${backups[c].totalFichas} ficha(s) · ${new Date(backups[c].fechaBackup).toLocaleDateString('es-MX')}</div>`).join('')
+        : '<div class="italic text-gray-400">Aún no hay snapshots guardados.</div>';
+    }
+
     function inicializarSubTabFichaTS() {
       const selGrupo = document.getElementById('tsFichaGrupoSelect');
       const selAlumno = document.getElementById('tsFichaAlumnoSelect');
@@ -9673,7 +10127,18 @@
     function _leerDatosFichaAlumnoTS(alu, cicloSel, grupoStr, nl) {
       const idBase = alu.id || alu.matricula || alu.curp || `${grupoStr}_${nl}`;
       const clave = _claveFichaAlumnoTS(cicloSel, grupoStr, idBase);
-      const guardada = (dbFichasAlumnos && dbFichasAlumnos[clave]) || safeGet(clave, {}) || {};
+      let guardada = (dbFichasAlumnos && dbFichasAlumnos[clave]) || safeGet(clave, null);
+      let heredadaDe = '';
+
+      if (!guardada || Object.keys(guardada).length === 0) {
+        const previa = buscarFichaPreviaRastreable_(alu, cicloSel);
+        if (previa?.datos) {
+          guardada = previa.datos;
+          heredadaDe = previa.datos.grupo ? `Rescatada de ${previa.datos.grupo}` : 'Rescatada de ciclo anterior';
+        }
+      }
+      guardada = guardada || {};
+
       const pick = (...vals) => {
         for (const v of vals) {
           if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
@@ -9683,9 +10148,10 @@
 
       return {
         clave,
+        heredadaDe,
         nombre: pick(guardada.nombre, alu.nombre, alu.name),
-        nl: pick(guardada.nl, nl, alu.nl),
-        grupo: pick(guardada.grupo, grupoStr),
+        nl: pick(nl, alu.nl, guardada.nl),
+        grupo: pick(grupoStr, guardada.grupo),
         domicilio: pick(guardada.domicilio, alu.domicilio, alu.direccion),
         telCasa: pick(guardada.telCasa, alu.telefonoCasa, alu.telCasa, alu.telefono),
         nombreMama: pick(guardada.nombreMama, alu.nombreMama, alu.mama, alu.madre),
@@ -9731,7 +10197,12 @@
         ? construirEncabezadoInstitucionalHTML('FICHA DEL ALUMNO', { modo: 'documento', ciclo: cicloSel })
         : '';
 
+      const avisoRescatadaHTML = datos.heredadaDe
+        ? `<div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs flex items-center justify-between gap-2"><span>🔁 ${_escTS(datos.heredadaDe)} — Revisa los datos y pulsa <b>Guardar Ficha</b> para fijarla en ${_escTS(cicloSel)}.</span></div>`
+        : '';
+
       cont.innerHTML = `
+        ${avisoRescatadaHTML}
         <div id="tsFichaDocumentoImprimible" class="max-w-4xl mx-auto border border-gray-300 rounded-xl p-6 bg-white text-gray-900 space-y-5">
           ${encabezadoFichaHTML}
           <div class="grid md:grid-cols-4 gap-3">
@@ -9788,6 +10259,7 @@
     function guardarFichaAlumnoTS() {
       const clave = window._tsFichaActualClave;
       if (!clave) return alert('Primero selecciona un grupo y un alumno.');
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
 
       const payload = {
         nombre: (document.getElementById('fichaNombreAlumno')?.value || '').trim(),
@@ -9813,6 +10285,14 @@
       if (!dbFichasAlumnos || typeof dbFichasAlumnos !== 'object') dbFichasAlumnos = {};
       dbFichasAlumnos[clave] = payload;
       safeSet(clave, payload);
+
+      const llaveMaestro = _normalizarLlaveAlumnoFicha_(payload.nombre, '');
+      if (llaveMaestro) {
+        const indice = safeGet(KEY_INDICE_FICHAS_MAESTRO, {});
+        indice[llaveMaestro] = Object.assign({}, payload, { ciclo: cicloSel, actualizadoEn: new Date().toISOString() });
+        safeSet(KEY_INDICE_FICHAS_MAESTRO, indice);
+      }
+
       guardarModuloLocalYNube('fichas_alumnos');
       alert('✅ Ficha del alumno guardada y sincronizada en Google Drive.');
     }
@@ -9930,7 +10410,6 @@
       `);
       ventana.document.close();
     }
-
     let prefRepAlumnosGrupoActual = [];
     let prefRepModoSeleccion = 'individual';
     window.prefRepDocenteSeleccionado = window.prefRepDocenteSeleccionado || '';
@@ -10577,6 +11056,7 @@
       link.download = `Asistencia_Alumnos_${grupoVal}_Mes_${mesNum}_${cicloActivo}.xls`;
       link.click();
     }
+
     function inicializarSubPrefecturaReportes() {
       renderizarControlesIncidenciasPrefecto([], 'pref');
       actualizarFiltroAlumnosReportesGuardados(document.getElementById('prefRepGrupoActivo')?.value || '');
@@ -11536,7 +12016,6 @@
         }
       `;
     }
-
     function inicializarAsistenciaPersonalDiaria() {
       const selectPersonal = document.getElementById('prefDocPersonalSelect');
       const filtroPersonalPDF = document.getElementById('prefDocPersonalFiltroPDF');
