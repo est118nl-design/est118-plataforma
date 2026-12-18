@@ -8781,7 +8781,7 @@
       actualizarVistaPreviaCartaCompromisoTS();
     }
 
-    function generarHTMLDocumentoCartaCompromisoTS() {
+   function generarHTMLDocumentoCartaCompromisoTS() {
       const alumno = _limpiarNombreSinNLTS(document.getElementById('tsCartaAlumnoNombre')?.value || '') || 'ALDAPE IBARRA LINDA MONSERRAT';
       const grupo = (document.getElementById('tsCartaGrupoTexto')?.value || '1°A').trim();
       const nl = (document.getElementById('tsCartaNLTexto')?.value || '1').trim();
@@ -8815,16 +8815,25 @@
           Yo, <b>${_escTS(tutor)}</b>, en mi calidad de madre, padre o tutor(a), reconozco las situaciones o incidencias registradas y asumo mi corresponsabilidad desde el hogar para acompañar el desarrollo integral y la permanencia escolar de <b>${_escTS(alumno)}</b>. Conforme a lo establecido por la Ley de Educación para el Estado de Nuevo León (vigente tras la reforma publicada el 27 de abril de 2026, armonizada con la Ley General de Educación), que señala que la educación es un proceso de corresponsabilidad entre autoridades, docentes y familias, me comprometo a involucrarme activamente en el progreso académico, el desempeño y el desarrollo integral de mi hijo(a) dentro de la institución educativa, brindando seguimiento cercano a su asistencia, puntualidad, tareas y convivencia, manteniendo comunicación constante con la escuela y participando en las instancias de apoyo o seguimiento que Trabajo Social y la dirección convoquen en favor de su bienestar y mejora continua.
         </p>
 
-        <div class="doc-firmas-fila" style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:56px;text-align:center;font-size:11px;">
-          <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
-            <b>${_escTS(alumno)}</b><br>Alumno (a)
+        <div aria-hidden="true" style="height:4em;line-height:1.35;color:transparent;user-select:none;">&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</div>
+
+        <div class="doc-firmas-fila" style="margin-top:24px !important;text-align:center;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:36px;">
+            <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
+              <b>${_escTS(alumno)}</b><br>Alumno (a)
+            </div>
+            <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
+              <b>${_escTS(tutor)}</b><br>Padre, madre o tutor (a)
+            </div>
           </div>
-          <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
-            <div style="font-size:10px;color:#4b5563;margin-bottom:2px;">Vo. Bo.</div>
-            <b>${_escTS(director)}</b><br>Director del Plantel
-          </div>
-          <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
-            <b>${_escTS(tutor)}</b><br>Padre, madre o tutor (a)
+
+          <div aria-hidden="true" style="height:8em;line-height:1.35;color:transparent;user-select:none;">&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;</div>
+
+          <div style="display:flex;justify-content:center;">
+            <div style="min-width:290px;max-width:360px;width:55%;border-top:1px solid #111827;padding-top:6px;">
+              <div style="font-size:10px;color:#4b5563;margin-bottom:2px;">Vo. Bo.</div>
+              <b>${_escTS(director)}</b><br>Director del Plantel
+            </div>
           </div>
         </div>
       `;
@@ -8946,7 +8955,8 @@
         <div style="text-align:center;font-weight:900;font-size:13.5px;margin:8px 0 12px 0;letter-spacing:0.4px;">CITATORIO DE ACOMPAÑAMIENTO Y CORRESPONSABILIDAD</div>
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11.5px;margin-bottom:8px;">
           <div><b>Fecha de emisión:</b> ${_escTS(fechaEmision)}</div>
-          <div><b>Grupo:</b> ${_escTS(grupo)} · <b>N.L.:</b> ${_escTS(nl)}</div>
+          <div><b>Grupo:</b> ${_escTS(grupo)}</div>
+          <div><b>N.L.:</b> ${_escTS(nl)}</div>
         </div>
         <div style="font-size:12px;margin-bottom:10px;"><b>C. Madre, Padre o Tutor(a):</b> ${_escTS(tutor)}</div>
 
@@ -8961,24 +8971,34 @@
           <div style="margin-top:6px;"><b>Situación o motivo formativo a tratar:</b><br><span style="white-space:pre-wrap;">${_escTS(motivo)}</span></div>
         </div>
 
-        <p style="text-align:justify;font-size:11.5px;line-height:1.62;margin:0 0 10px 0;">
+        <p style="text-align:justify;font-size:11.5px;line-height:1.62;margin:0 0 14px 0;">
           En congruencia con los principios de la Nueva Escuela Mexicana (NEM) y la Ley de Educación para el Estado de Nuevo León (reformada el 27 de abril de 2026), la participación activa y corresponsable de las familias es fundamental para acompañar el aprendizaje y la sana convivencia escolar. Agradecemos de antemano su puntual asistencia y disposición para sumar esfuerzos en favor de la formación integral del estudiante.
         </p>
 
-        <p style="text-align:justify;font-size:11px;line-height:1.5;color:#374151;margin:0 0 16px 0;">
+        <div style="border-left:3.5px solid #1d4ed8;padding:4px 0 4px 12px;margin:0 0 16px 0;font-size:11.5px;line-height:1.5;color:#1f2937;">
           <b>Nota:</b> Favor de devolver este citatorio firmado al departamento correspondiente o presentarlo el día de la cita. En caso de requerir reprogramación por causa justificada, comuníquese oportunamente con el plantel.
-        </p>
+        </div>
 
-        <div class="doc-firmas-fila" style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:52px;text-align:center;font-size:11px;">
-          <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
-            <b>${_escTS(tutor)}</b><br>Madre, padre o tutor (a)
+        <div class="doc-firmas-fila" style="margin-top:44px !important;text-align:center;font-size:11.5px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:42px;">
+            <div style="flex:1;padding-top:44px;border-top:1.5px solid #111827;">
+              <div style="font-weight:800;color:#111827;">${_escTS(tutor)}</div>
+              <div style="color:#4b5563;margin-top:2px;">Madre, padre o tutor (a)</div>
+            </div>
+            <div style="flex:1;padding-top:44px;border-top:1.5px solid #111827;">
+              <div style="font-weight:800;color:#111827;">${_escTS(tsNombre)}</div>
+              <div style="color:#4b5563;margin-top:2px;">Trabajo Social</div>
+            </div>
           </div>
-          <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
-            <div style="font-size:10px;color:#4b5563;margin-bottom:2px;">Vo. Bo.</div>
-            <b>${_escTS(tsNombre)}</b><br>Trabajo Social
-          </div>
-          <div style="flex:1;border-top:1px solid #111827;padding-top:6px;">
-            <b>${_escTS(director)}</b><br>Director del Plantel
+
+          <div style="margin-top:46px;display:flex;justify-content:center;">
+            <div style="width:52%;min-width:290px;max-width:390px;">
+              <div style="font-weight:800;color:#111827;margin-bottom:44px;">Vo. Bo.</div>
+              <div style="border-top:1.5px solid #111827;padding-top:6px;">
+                <div style="font-weight:800;color:#111827;">${_escTS(director)}</div>
+                <div style="color:#4b5563;margin-top:2px;">Director del Plantel</div>
+              </div>
+            </div>
           </div>
         </div>
       `;
