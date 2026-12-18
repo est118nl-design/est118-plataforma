@@ -11705,6 +11705,36 @@
       window.print();
       setTimeout(limpiar, 1500);
     }
+    if (typeof obtenerGruposDisponiblesTS !== 'function') {
+      function obtenerGruposDisponiblesTS(cicloSel) {
+        const gruposSet = new Set();
+        const cicloActual = cicloSel || window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+
+        if (typeof obtenerGruposPorCiclo === 'function') {
+          (obtenerGruposPorCiclo(cicloActual) || []).forEach(g => g && gruposSet.add(String(g).trim()));
+        }
+
+        if (gruposSet.size === 0 && typeof dbGruposConfig !== 'undefined' && dbGruposConfig) {
+          const extraer = (cfg) => {
+            if (!cfg || typeof cfg !== 'object') return;
+            Object.values(cfg).forEach(arr => (arr || []).forEach(g => g && gruposSet.add(String(g).trim())));
+          };
+          extraer(dbGruposConfig[cicloActual]);
+          if (gruposSet.size === 0 && dbGruposConfig['2026-2027']) extraer(dbGruposConfig['2026-2027']);
+        }
+
+        if (Array.isArray(dbAlumnos)) {
+          dbAlumnos.forEach(a => {
+            if (a && (!a.ciclo || a.ciclo === cicloActual)) {
+              const grp = typeof _normalizarGrupoAlumno_ === 'function' ? _normalizarGrupoAlumno_(a) : (a.grupo || '');
+              if (grp) gruposSet.add(String(grp).trim());
+            }
+          });
+        }
+
+        return Array.from(gruposSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+      }
+    }
   </script>
   <div id="areaImpresionReporteIncidencias" style="display: none;"></div>
 </body>
