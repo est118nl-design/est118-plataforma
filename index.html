@@ -381,13 +381,13 @@
       zona: '11',
       region: '7',
       turno: 'Matutino',
+      direccion: 'Lirio 210, Fracc. Bugambilias, La Petaca',
       ubicacion: 'Linares, N. L.',
       director: 'Mtro. José Arturo Alonso Cavazos'
     });
 
     let dbHistorialAuditoria = safeGet('EST118_dbHistorialAuditoria', []);
     let dbPlaneaciones = [];
-    // Repositorio de documentos institucionales (Directivos -> Docentes)
     let dbDocumentosInstitucionales = [];
 
     let logosInstitucionales = {
@@ -469,6 +469,53 @@
       };
     }
 
+    function obtenerGruposDisponiblesTS(cicloSel) {
+      const gruposSet = new Set();
+      const cicloActual = cicloSel || window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+
+      if (typeof obtenerGruposPorCiclo === 'function') {
+        (obtenerGruposPorCiclo(cicloActual) || []).forEach(g => g && gruposSet.add(String(g).trim()));
+      }
+
+      const extraerDeConfig = (cfg) => {
+        if (!cfg || typeof cfg !== 'object') return;
+        Object.values(cfg).forEach(arr => {
+          (arr || []).forEach(g => {
+            if (g) gruposSet.add(String(g).trim());
+          });
+        });
+      };
+
+      if (gruposSet.size === 0 && typeof dbGruposConfig !== 'undefined' && dbGruposConfig) {
+        extraerDeConfig(dbGruposConfig[cicloActual]);
+        if (gruposSet.size === 0 && dbGruposConfig['2026-2027']) {
+          extraerDeConfig(dbGruposConfig['2026-2027']);
+        }
+        if (gruposSet.size === 0) {
+          Object.values(dbGruposConfig).forEach(extraerDeConfig);
+        }
+      }
+
+      if (Array.isArray(dbAlumnos)) {
+        dbAlumnos.forEach(a => {
+          if (a && (!a.ciclo || a.ciclo === cicloActual)) {
+            const grp = _normalizarGrupoAlumno_(a);
+            if (grp) gruposSet.add(grp);
+          }
+        });
+      }
+
+      if (typeof obtenerReportesAlumnosPrefecto === 'function') {
+        obtenerReportesAlumnosPrefecto().forEach(r => {
+          if (r && (!r.ciclo || r.ciclo === cicloActual) && r.grupo) {
+            gruposSet.add(String(r.grupo).trim());
+          }
+        });
+      }
+
+      return Array.from(gruposSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+    }
+
     window.dbIncidenciasApp = safeGet('est118_incidencias_v1', {}) || {};
     window.umbralAlertaApp = 3;
     const NUBE_API_URL = "https://script.google.com/macros/s/AKfycbxw0p4Kp4xsLKx5xRllZTV8iNPY4ecW-mKJYLb7bbRGSDmClwObbbPnpGfmdfnoUX6i/exec";
@@ -483,9 +530,7 @@
           const k = localStorage.key(i);
           if (k && k.startsWith('EST118_asist_')) {
             const val = safeGet(k, null);
-            if (val && typeof val === 'object') {
-              mapa[k] = val;
-            }
+            if (val && typeof val === 'object') mapa[k] = val;
           }
         }
       } catch (e) {}
@@ -495,9 +540,7 @@
     function aplicarMapaAsistenciasHaciaLocal_(mapa) {
       if (!mapa || typeof mapa !== 'object') return;
       Object.keys(mapa).forEach(k => {
-        if (k.startsWith('EST118_asist_') && mapa[k] && typeof mapa[k] === 'object') {
-          safeSet(k, mapa[k]);
-        }
+        if (k.startsWith('EST118_asist_') && mapa[k] && typeof mapa[k] === 'object') safeSet(k, mapa[k]);
       });
     }
 
@@ -508,9 +551,7 @@
           const k = localStorage.key(i);
           if (k && k.startsWith('EST118_ficha_alumno_')) {
             const val = safeGet(k, null);
-            if (val && typeof val === 'object') {
-              mapa[k] = val;
-            }
+            if (val && typeof val === 'object') mapa[k] = val;
           }
         }
       } catch (e) {}
@@ -520,9 +561,7 @@
     function aplicarMapaFichasAlumnosHaciaLocal_(mapa) {
       if (!mapa || typeof mapa !== 'object') return;
       Object.keys(mapa).forEach(k => {
-        if (k.startsWith('EST118_ficha_alumno_') && mapa[k] && typeof mapa[k] === 'object') {
-          safeSet(k, mapa[k]);
-        }
+        if (k.startsWith('EST118_ficha_alumno_') && mapa[k] && typeof mapa[k] === 'object') safeSet(k, mapa[k]);
       });
     }
 
@@ -543,19 +582,16 @@
     }
 
     function recolectarEstadoCompleto() {
-      const asistenciasCombinadas = Object.assign(
+      dbAsistenciaAlumnos = Object.assign(
         {},
         (typeof dbAsistenciaAlumnos === 'object' && dbAsistenciaAlumnos) ? dbAsistenciaAlumnos : {},
         construirMapaAsistenciasDesdeLocal_()
       );
-      dbAsistenciaAlumnos = asistenciasCombinadas;
-
-      const fichasAlumnosCombinadas = Object.assign(
+      dbFichasAlumnos = Object.assign(
         {},
         (typeof dbFichasAlumnos === 'object' && dbFichasAlumnos) ? dbFichasAlumnos : {},
         construirMapaFichasAlumnosDesdeLocal_()
       );
-      dbFichasAlumnos = fichasAlumnosCombinadas;
 
       return {
         EST118_cicloActivo: cicloActivo,
@@ -600,12 +636,8 @@
     function aplicarEstadoDesdeNube(estadoObj) {
       if (!estadoObj || typeof estadoObj !== "object") return;
 
-      if (estadoObj.EST118_cicloActivo !== undefined && estadoObj.EST118_cicloActivo) {
-        cicloActivo = estadoObj.EST118_cicloActivo;
-      }
-      if (Array.isArray(estadoObj.EST118_ciclosDisponibles) && estadoObj.EST118_ciclosDisponibles.length) {
-        ciclosDisponibles = estadoObj.EST118_ciclosDisponibles;
-      }
+      if (estadoObj.EST118_cicloActivo) cicloActivo = estadoObj.EST118_cicloActivo;
+      if (Array.isArray(estadoObj.EST118_ciclosDisponibles) && estadoObj.EST118_ciclosDisponibles.length) ciclosDisponibles = estadoObj.EST118_ciclosDisponibles;
       if (estadoObj.EST118_dbGruposConfig) dbGruposConfig = estadoObj.EST118_dbGruposConfig;
       if (estadoObj.EST118_dbGruposPrefectos) dbGruposPrefectos = estadoObj.EST118_dbGruposPrefectos;
       if (estadoObj.EST118_asignaturasPorGrado) asignaturasPorGrado = estadoObj.EST118_asignaturasPorGrado;
@@ -614,12 +646,8 @@
       if (Array.isArray(estadoObj.EST118_dbAlumnos)) dbAlumnos = estadoObj.EST118_dbAlumnos;
       if (Array.isArray(estadoObj.EST118_dbIncidencias)) dbIncidencias = estadoObj.EST118_dbIncidencias;
       if (Array.isArray(estadoObj.EST118_dbInasistenciasDocentes)) dbInasistenciasDocentes = estadoObj.EST118_dbInasistenciasDocentes;
-      if (estadoObj.EST118_dbCalificaciones && typeof estadoObj.EST118_dbCalificaciones === 'object') {
-        dbCalificaciones = estadoObj.EST118_dbCalificaciones;
-      }
-      if (estadoObj.EST118_dbFichasDescriptivas && typeof estadoObj.EST118_dbFichasDescriptivas === 'object') {
-        dbFichasDescriptivas = estadoObj.EST118_dbFichasDescriptivas;
-      }
+      if (estadoObj.EST118_dbCalificaciones && typeof estadoObj.EST118_dbCalificaciones === 'object') dbCalificaciones = estadoObj.EST118_dbCalificaciones;
+      if (estadoObj.EST118_dbFichasDescriptivas && typeof estadoObj.EST118_dbFichasDescriptivas === 'object') dbFichasDescriptivas = estadoObj.EST118_dbFichasDescriptivas;
       if (estadoObj.EST118_dbFichasAlumnos && typeof estadoObj.EST118_dbFichasAlumnos === 'object') {
         dbFichasAlumnos = estadoObj.EST118_dbFichasAlumnos;
         aplicarMapaFichasAlumnosHaciaLocal_(dbFichasAlumnos);
@@ -632,31 +660,15 @@
       if (estadoObj.EST118_dbBancoPersonalDocentes) dbBancoPersonalDocentes = estadoObj.EST118_dbBancoPersonalDocentes;
       if (estadoObj.EST118_dbOrganizacionEscolar) dbOrganizacionEscolar = estadoObj.EST118_dbOrganizacionEscolar;
       if (estadoObj.EST118_dbMembrete) dbMembrete = Object.assign({}, dbMembrete, estadoObj.EST118_dbMembrete);
-      if (estadoObj.EST118_dbEncabezadoConfig) {
-        dbEncabezadoConfig = _normalizarEncabezadoConfig_(estadoObj.EST118_dbEncabezadoConfig);
-      }
-      if (estadoObj.EST118_dbPiePaginaConfig) {
-        dbPiePaginaConfig = Object.assign({}, piePaginaConfigDefault, estadoObj.EST118_dbPiePaginaConfig);
-      }
-      if (estadoObj.EST118_dbDocentesUsers && typeof estadoObj.EST118_dbDocentesUsers === 'object') {
-        dbDocentesUsers = estadoObj.EST118_dbDocentesUsers;
-      }
-      if (Array.isArray(estadoObj.EST118_dbHistorialAuditoria)) {
-        dbHistorialAuditoria = estadoObj.EST118_dbHistorialAuditoria;
-      }
+      if (estadoObj.EST118_dbEncabezadoConfig) dbEncabezadoConfig = _normalizarEncabezadoConfig_(estadoObj.EST118_dbEncabezadoConfig);
+      if (estadoObj.EST118_dbPiePaginaConfig) dbPiePaginaConfig = Object.assign({}, piePaginaConfigDefault, estadoObj.EST118_dbPiePaginaConfig);
+      if (estadoObj.EST118_dbDocentesUsers && typeof estadoObj.EST118_dbDocentesUsers === 'object') dbDocentesUsers = estadoObj.EST118_dbDocentesUsers;
+      if (Array.isArray(estadoObj.EST118_dbHistorialAuditoria)) dbHistorialAuditoria = estadoObj.EST118_dbHistorialAuditoria;
       if (Array.isArray(estadoObj.EST118_dbPlaneaciones)) {
-        dbPlaneaciones = estadoObj.EST118_dbPlaneaciones.map(p => {
-          const copia = Object.assign({}, p);
-          delete copia.archivoDataUrl;
-          return copia;
-        });
+        dbPlaneaciones = estadoObj.EST118_dbPlaneaciones.map(p => { const c = Object.assign({}, p); delete c.archivoDataUrl; return c; });
       }
       if (Array.isArray(estadoObj.EST118_dbDocumentosInstitucionales)) {
-        dbDocumentosInstitucionales = estadoObj.EST118_dbDocumentosInstitucionales.map(d => {
-          const copia = Object.assign({}, d);
-          delete copia.archivoDataUrl;
-          return copia;
-        });
+        dbDocumentosInstitucionales = estadoObj.EST118_dbDocumentosInstitucionales.map(d => { const c = Object.assign({}, d); delete c.archivoDataUrl; return c; });
       }
       if (estadoObj.logosInstitucionales_v1 && typeof estadoObj.logosInstitucionales_v1 === 'object') {
         logosInstitucionales = Object.assign(
@@ -665,56 +677,33 @@
         );
         _asegurarEstructuraLogos_();
       }
-      if (estadoObj.est118_director_nombre !== undefined && estadoObj.est118_director_nombre !== '') {
-        safeSet('est118_director_nombre', String(estadoObj.est118_director_nombre).replace(/^"+|"+$/g, '').trim());
-      }
-      if (estadoObj.est118_trabajo_social_nombre !== undefined && estadoObj.est118_trabajo_social_nombre !== '') {
-        safeSet('est118_trabajo_social_nombre', String(estadoObj.est118_trabajo_social_nombre).replace(/^"+|"+$/g, '').trim());
-      }
+      if (estadoObj.est118_director_nombre) safeSet('est118_director_nombre', String(estadoObj.est118_director_nombre).replace(/^"+|"+$/g, '').trim());
+      if (estadoObj.est118_trabajo_social_nombre) safeSet('est118_trabajo_social_nombre', String(estadoObj.est118_trabajo_social_nombre).replace(/^"+|"+$/g, '').trim());
       if (estadoObj.est118_incidencias_v1 && typeof estadoObj.est118_incidencias_v1 === 'object') {
         window.dbIncidenciasApp = estadoObj.est118_incidencias_v1;
         safeSet('est118_incidencias_v1', window.dbIncidenciasApp);
       }
-      if (Array.isArray(estadoObj.est118_pref_reportes_alumnos_v1)) {
-        safeSet('est118_pref_reportes_alumnos_v1', estadoObj.est118_pref_reportes_alumnos_v1);
-      }
-      if (Array.isArray(estadoObj.est118_pref_catalogo_incidencias_v1)) {
-        safeSet('est118_pref_catalogo_incidencias_v1', estadoObj.est118_pref_catalogo_incidencias_v1);
-      }
-      if (Array.isArray(estadoObj.est118_catalogo_incidencias_ts)) {
-        safeSet('est118_catalogo_incidencias_ts', estadoObj.est118_catalogo_incidencias_ts);
-      }
-      if (Array.isArray(estadoObj.est118_cartas_compromiso_v1)) {
-        safeSet('est118_cartas_compromiso_v1', estadoObj.est118_cartas_compromiso_v1);
-      }
-      if (Array.isArray(estadoObj.est118_citatorios_v1)) {
-        safeSet('est118_citatorios_v1', estadoObj.est118_citatorios_v1);
-      }
+      if (Array.isArray(estadoObj.est118_pref_reportes_alumnos_v1)) safeSet('est118_pref_reportes_alumnos_v1', estadoObj.est118_pref_reportes_alumnos_v1);
+      if (Array.isArray(estadoObj.est118_pref_catalogo_incidencias_v1)) safeSet('est118_pref_catalogo_incidencias_v1', estadoObj.est118_pref_catalogo_incidencias_v1);
+      if (Array.isArray(estadoObj.est118_catalogo_incidencias_ts)) safeSet('est118_catalogo_incidencias_ts', estadoObj.est118_catalogo_incidencias_ts);
+      if (Array.isArray(estadoObj.est118_cartas_compromiso_v1)) safeSet('est118_cartas_compromiso_v1', estadoObj.est118_cartas_compromiso_v1);
+      if (Array.isArray(estadoObj.est118_citatorios_v1)) safeSet('est118_citatorios_v1', estadoObj.est118_citatorios_v1);
       if (estadoObj.est118_ts_inasistencias_atendidas_v1 && typeof estadoObj.est118_ts_inasistencias_atendidas_v1 === 'object') {
         safeSet('est118_ts_inasistencias_atendidas_v1', estadoObj.est118_ts_inasistencias_atendidas_v1);
       }
-      if (Array.isArray(estadoObj.dbBibliotecaCritPorDocenteMateria)) {
-        safeSet('dbBibliotecaCritPorDocenteMateria', estadoObj.dbBibliotecaCritPorDocenteMateria);
-      }
-      if (Array.isArray(estadoObj.dbBibliotecaCritOcultosPorDocenteMateria)) {
-        safeSet('dbBibliotecaCritOcultosPorDocenteMateria', estadoObj.dbBibliotecaCritOcultosPorDocenteMateria);
-      }
+      if (Array.isArray(estadoObj.dbBibliotecaCritPorDocenteMateria)) safeSet('dbBibliotecaCritPorDocenteMateria', estadoObj.dbBibliotecaCritPorDocenteMateria);
+      if (Array.isArray(estadoObj.dbBibliotecaCritOcultosPorDocenteMateria)) safeSet('dbBibliotecaCritOcultosPorDocenteMateria', estadoObj.dbBibliotecaCritOcultosPorDocenteMateria);
 
       guardarTodoEnMemoria(false);
     }
 
     async function subirArchivoADrive(datosArchivo) {
-      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) {
-        throw new Error("No está configurada la URL de Apps Script.");
-      }
+      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) throw new Error("No está configurada la URL de Apps Script.");
       actualizarIndicadorNube("☁️ Subiendo a Drive...", "sync");
       const resp = await fetch(NUBE_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          accion: "subir_archivo",
-          archivo: datosArchivo
-        })
+        body: JSON.stringify({ accion: "subir_archivo", archivo: datosArchivo })
       });
       const json = await resp.json();
       if (!json || json.ok === false) {
@@ -732,32 +721,21 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            accion: "eliminar_archivo",
-            fileId: fileId
-          })
+          body: JSON.stringify({ accion: "eliminar_archivo", fileId: fileId })
         });
       } catch (e) {}
     }
 
     function obtenerMetaUsuarioActual_() {
       try {
-        const u = (typeof currentUser !== 'undefined' && currentUser)
-          ? currentUser
-          : safeGet('EST118_currentUser', null);
-        if (u && typeof u === 'object') {
-          return {
-            actualizadoPor: u.name || u.nombre || u.user || u.usuario || '',
-            rol: u.role || u.rol || ''
-          };
-        }
+        const u = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : safeGet('EST118_currentUser', null);
+        if (u && typeof u === 'object') return { actualizadoPor: u.name || u.nombre || u.user || u.usuario || '', rol: u.role || u.rol || '' };
       } catch (e) {}
       return { actualizadoPor: '', rol: '' };
     }
 
     async function guardarTodoEnNube() {
-      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return;
-      if (window._syncEnCurso) return;
+      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI") || window._syncEnCurso) return;
       window._syncEnCurso = true;
       actualizarIndicadorNube("☁️ Guardando respaldo total...", "sync");
       try {
@@ -767,12 +745,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            accion: "guardar",
-            actualizadoPor: meta.actualizadoPor,
-            rol: meta.rol,
-            estado: estado
-          })
+          body: JSON.stringify({ accion: "guardar", actualizadoPor: meta.actualizadoPor, rol: meta.rol, estado: estado })
         });
         actualizarIndicadorNube("☁️ Sincronizado", "ok");
       } catch (err) {
@@ -783,10 +756,8 @@
     }
 
     async function guardarModuloEnNube(modulo, datosParciales) {
-      if (!modulo) return;
-      if (!NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return;
+      if (!modulo || !NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return;
       if (!datosParciales || typeof datosParciales !== "object") return;
-
       try {
         actualizarIndicadorNube("☁️ Guardando " + modulo + "...", "sync");
         const meta = obtenerMetaUsuarioActual_();
@@ -794,13 +765,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            accion: "guardar_modulo",
-            modulo: String(modulo),
-            actualizadoPor: meta.actualizadoPor,
-            rol: meta.rol,
-            datos: datosParciales
-          })
+          body: JSON.stringify({ accion: "guardar_modulo", modulo: String(modulo), actualizadoPor: meta.actualizadoPor, rol: meta.rol, datos: datosParciales })
         });
         actualizarIndicadorNube("☁️ Sincronizado", "ok");
       } catch (err) {
@@ -819,10 +784,11 @@
             EST118_asignaturasPorGrado: asignaturasPorGrado,
             EST118_dbRangosConfig: dbRangosConfig,
             EST118_dbOrganizacionEscolar: dbOrganizacionEscolar,
-            EST118_dbDocumentosInstitucionales: _obtenerDocumentosInstLimpiasParaNube_(),
             est118_director_nombre: leerTextoStorage_('est118_director_nombre', dbMembrete?.director || ''),
             est118_trabajo_social_nombre: leerTextoStorage_('est118_trabajo_social_nombre', '')
           };
+        case 'documentos_institucionales':
+          return { EST118_dbDocumentosInstitucionales: _obtenerDocumentosInstLimpiasParaNube_() };
         case 'membrete_y_logos':
           return {
             EST118_dbMembrete: dbMembrete,
@@ -831,20 +797,13 @@
             logosInstitucionales_v1: _obtenerLogosLimpiosParaNube_()
           };
         case 'usuarios_carga':
-          return {
-            EST118_dbDocentesUsers: dbDocentesUsers,
-            EST118_dbCargaDocente: dbCargaDocente
-          };
+          return { EST118_dbDocentesUsers: dbDocentesUsers, EST118_dbCargaDocente: dbCargaDocente };
         case 'alumnos':
           return { EST118_dbAlumnos: dbAlumnos };
         case 'calificaciones':
           return { EST118_dbCalificaciones: dbCalificaciones };
         case 'fichas_descriptivas':
-          return {
-            EST118_dbFichasDescriptivas: dbFichasDescriptivas,
-            EST118_bancoOpcionesFichas: bancoOpcionesFichas,
-            EST118_dbBancoPersonalDocentes: dbBancoPersonalDocentes
-          };
+          return { EST118_dbFichasDescriptivas: dbFichasDescriptivas, EST118_bancoOpcionesFichas: bancoOpcionesFichas, EST118_dbBancoPersonalDocentes: dbBancoPersonalDocentes };
         case 'fichas_alumnos':
           dbFichasAlumnos = Object.assign({}, dbFichasAlumnos || {}, construirMapaFichasAlumnosDesdeLocal_());
           return { EST118_dbFichasAlumnos: dbFichasAlumnos };
@@ -852,15 +811,9 @@
           dbAsistenciaAlumnos = Object.assign({}, dbAsistenciaAlumnos || {}, construirMapaAsistenciasDesdeLocal_());
           return { EST118_dbAsistenciaAlumnos: dbAsistenciaAlumnos };
         case 'incidencias_asistencia':
-          return {
-            EST118_dbIncidencias: dbIncidencias,
-            EST118_dbInasistenciasDocentes: dbInasistenciasDocentes,
-            est118_incidencias_v1: window.dbIncidenciasApp || {}
-          };
+          return { EST118_dbIncidencias: dbIncidencias, EST118_dbInasistenciasDocentes: dbInasistenciasDocentes, est118_incidencias_v1: window.dbIncidenciasApp || {} };
         case 'reportes_conducta':
-          return {
-            est118_pref_reportes_alumnos_v1: safeGet('est118_pref_reportes_alumnos_v1', [])
-          };
+          return { est118_pref_reportes_alumnos_v1: safeGet('est118_pref_reportes_alumnos_v1', []) };
         case 'catalogos_incidencias':
           return {
             est118_pref_catalogo_incidencias_v1: safeGet('est118_pref_catalogo_incidencias_v1', []),
@@ -888,9 +841,7 @@
       clearTimeout(window._timersSyncModulo[modulo]);
       actualizarIndicadorNube("☁️ Guardando " + modulo + "...", "sync");
       window._timersSyncModulo[modulo] = setTimeout(() => {
-        const payload = (datosOverride && typeof datosOverride === 'object')
-          ? datosOverride
-          : obtenerDatosDeModulo_(modulo);
+        const payload = (datosOverride && typeof datosOverride === 'object') ? datosOverride : obtenerDatosDeModulo_(modulo);
         if (payload) guardarModuloEnNube(modulo, payload);
       }, delayMs);
     }
@@ -903,9 +854,7 @@
     function programarSyncNube() {
       clearTimeout(window._timerSyncNube);
       actualizarIndicadorNube("☁️ Pendiente sync...", "sync");
-      window._timerSyncNube = setTimeout(() => {
-        guardarTodoEnNube();
-      }, 700);
+      window._timerSyncNube = setTimeout(() => guardarTodoEnNube(), 700);
     }
 
     function leerEstadoViaJsonp(timeoutMs = 10000, modulo = '') {
@@ -913,59 +862,26 @@
         const cbName = "est118Callback_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
         const script = document.createElement("script");
         let terminado = false;
-
         const limpiar = () => {
           if (script.parentNode) script.parentNode.removeChild(script);
           try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
         };
-
         const timer = setTimeout(() => {
-          if (!terminado) {
-            terminado = true;
-            limpiar();
-            reject(new Error("Tiempo de espera agotado al consultar Google Drive"));
-          }
+          if (!terminado) { terminado = true; limpiar(); reject(new Error("Tiempo de espera agotado")); }
         }, timeoutMs);
-
         window[cbName] = (json) => {
           if (!terminado) {
-            terminado = true;
-            clearTimeout(timer);
-            limpiar();
-            if (json && (json.ok === true || json.status === "success") && json.estado && typeof json.estado === "object") {
-              resolve(json.estado);
-            } else {
-              reject(new Error((json && json.error) || "Respuesta no válida de Google Drive"));
-            }
+            terminado = true; clearTimeout(timer); limpiar();
+            if (json && (json.ok === true || json.status === "success") && json.estado && typeof json.estado === "object") resolve(json.estado);
+            else reject(new Error((json && json.error) || "Respuesta no válida"));
           }
         };
-
-        script.onerror = () => {
-          if (!terminado) {
-            terminado = true;
-            clearTimeout(timer);
-            limpiar();
-            reject(new Error("Error de red al conectar con Apps Script"));
-          }
-        };
-
+        script.onerror = () => { if (!terminado) { terminado = true; clearTimeout(timer); limpiar(); reject(new Error("Error de red")); } };
         const sep = NUBE_API_URL.includes("?") ? "&" : "?";
         const modParam = modulo ? `&modulo=${encodeURIComponent(modulo)}` : '';
         script.src = `${NUBE_API_URL}${sep}callback=${encodeURIComponent(cbName)}${modParam}&_=${Date.now()}`;
         document.body.appendChild(script);
       });
-    }
-
-    async function refrescarModuloDesdeNube(modulo) {
-      if (!modulo || !NUBE_API_URL || NUBE_API_URL.includes("PEGA_AQUI")) return false;
-      try {
-        const estadoMod = await leerEstadoViaJsonp(8000, modulo);
-        if (estadoMod && typeof estadoMod === 'object') {
-          aplicarEstadoDesdeNube(estadoMod);
-          return true;
-        }
-      } catch (e) {}
-      return false;
     }
 
     async function cargarTodoDesdeNube() {
@@ -991,7 +907,7 @@
         verificarSesionORenderizar();
         alert('✅ Datos actualizados correctamente desde Google Drive.');
       } else {
-        alert('⚠️ No se pudo actualizar desde Google Drive. Verifica tu conexión e inténtalo de nuevo.');
+        alert('⚠️ No se pudo actualizar desde Google Drive.');
       }
     }
 
@@ -1020,10 +936,7 @@
         safeSet('EST118_dbPiePaginaConfig', dbPiePaginaConfig);
         safeSet('EST118_dbDocentesUsers', dbDocentesUsers);
         safeSet('EST118_dbHistorialAuditoria', dbHistorialAuditoria);
-
-        if (sincronizarNube) {
-          programarSyncNube();
-        }
+        if (sincronizarNube) programarSyncNube();
         return true;
       } catch (e) {
         if (sincronizarNube) programarSyncNube();
@@ -1037,22 +950,9 @@
         const usuarioKey = currentUser?.user || 'sistema';
         const nombreBase = currentUser?.name || 'Sistema';
         const rolTxt = currentUser?.role ? ` [${currentUser.role}]` : '';
-        const usuarioNombre = (currentUser && !nombreBase.includes(rolTxt) && currentUser.role)
-          ? `${nombreBase}${rolTxt}`
-          : nombreBase;
-
-        dbHistorialAuditoria.unshift({
-          id: Date.now() + Math.random(),
-          fechaHora,
-          usuarioKey,
-          usuarioNombre,
-          accion: String(accion || 'Actividad').trim(),
-          detalles: String(detalles || '').trim()
-        });
-
-        if (dbHistorialAuditoria.length > 1000) {
-          dbHistorialAuditoria = dbHistorialAuditoria.slice(0, 1000);
-        }
+        const usuarioNombre = (currentUser && !nombreBase.includes(rolTxt) && currentUser.role) ? `${nombreBase}${rolTxt}` : nombreBase;
+        dbHistorialAuditoria.unshift({ id: Date.now() + Math.random(), fechaHora, usuarioKey, usuarioNombre, accion: String(accion || 'Actividad').trim(), detalles: String(detalles || '').trim() });
+        if (dbHistorialAuditoria.length > 1000) dbHistorialAuditoria = dbHistorialAuditoria.slice(0, 1000);
         safeSet('EST118_dbHistorialAuditoria', dbHistorialAuditoria);
         programarSyncModulo('auditoria', { EST118_dbHistorialAuditoria: dbHistorialAuditoria }, 600);
       } catch (e) {}
@@ -2545,7 +2445,6 @@
               </button>
             </div>
 
-            <!-- Apartado propio de Logos y Encabezado de Constancia -->
             <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-2">
                 <span class="text-xs font-extrabold uppercase text-amber-900">🏛️ Logos y Encabezado Exclusivos de Constancia de Estudios</span>
@@ -3446,7 +3345,6 @@
       if (nlTexto) datosAlu.nl = nlTexto;
       const fechaTexto = _formatearFechaConstancia(fechaISO);
 
-      // Usa exclusivamente los logos y encabezado propios de Constancia (SIN pie de página)
       const encabezadoHTML = typeof construirEncabezadoInstitucionalHTML === 'function'
         ? construirEncabezadoInstitucionalHTML('', { modo: 'constancia', ciclo: cicloActual })
         : '';
@@ -7335,6 +7233,41 @@
       window.open(urlDescarga, '_blank', 'noopener,noreferrer');
     }
 
+    function _construirHTMLVisorArchivoNube(titulo, nombreArchivo, docObj, onDescargarCall) {
+      const nombreLower = String(nombreArchivo || '').toLowerCase();
+      const esWord = /\.(doc|docx)$/i.test(nombreLower);
+      const urlDirectaDrive = docObj?.driveUrl || (docObj?.driveId ? `https://drive.google.com/file/d/${docObj.driveId}/view` : '');
+      const urlDescarga = docObj?.driveDownloadUrl || (docObj?.driveId ? `https://drive.google.com/uc?export=download&id=${docObj.driveId}` : '') || urlDirectaDrive;
+      const previewDrive = docObj?.drivePreviewUrl || (docObj?.driveId ? `https://drive.google.com/file/d/${docObj.driveId}/preview` : '');
+
+      const gviewUrl = urlDirectaDrive
+        ? `https://docs.google.com/gview?url=${encodeURIComponent(urlDirectaDrive)}&embedded=true`
+        : '';
+
+      const iframeSrc = esWord && gviewUrl ? gviewUrl : (previewDrive || gviewUrl || urlDirectaDrive || '');
+
+      if (!iframeSrc) {
+        return `
+          <div class="bg-white p-6 rounded-2xl border text-center space-y-3">
+            <p class="text-xs font-bold text-gray-800">${_escBase(nombreArchivo)}</p>
+            <p class="text-xs text-gray-500">Descarga el archivo para abrirlo en tu equipo.</p>
+            <button type="button" onclick="${onDescargarCall}" class="px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl">⬇️ Descargar Archivo</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="w-full h-[70vh] flex flex-col gap-2">
+          <iframe id="iframeVisorNube" src="${_escAttrBase(iframeSrc)}" class="w-full flex-1 rounded-xl bg-white border" allow="autoplay"></iframe>
+          <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-gray-600">
+            ${esWord && previewDrive ? `<button type="button" onclick="document.getElementById('iframeVisorNube').src='${_escAttrBase(previewDrive)}'" class="text-blue-700 font-bold underline">Probar visor de Google Drive</button>` : ''}
+            ${esWord && gviewUrl ? `<button type="button" onclick="document.getElementById('iframeVisorNube').src='${_escAttrBase(gviewUrl)}'" class="text-indigo-700 font-bold underline">Probar Google Docs Viewer</button>` : ''}
+            <a href="${_escAttrBase(urlDirectaDrive || iframeSrc)}" target="_blank" rel="noopener noreferrer" class="text-red-800 font-bold underline">Abrir directamente en Google Drive ↗</a>
+          </div>
+        </div>
+      `;
+    }
+
     function verPlaneacionModal(id) {
       const plan = dbPlaneaciones.find(p => p.id === id);
       if (!plan) return;
@@ -7361,24 +7294,7 @@
       document.getElementById('modalPlanTitulo').textContent = `${plan.titulo} — ${plan.docenteNombre} (${plan.archivoNombre})`;
       document.getElementById('btnModalDescargarPlan').onclick = () => descargarPlaneacionArchivo(plan.id);
       const cont = document.getElementById('modalPlanContenido');
-
-      const previewUrl = plan.drivePreviewUrl || (plan.driveId ? `https://drive.google.com/file/d/${plan.driveId}/preview` : '') || plan.archivoDataUrl || '';
-      if (previewUrl) {
-        cont.innerHTML = `
-          <div class="w-full h-[70vh] flex flex-col gap-2">
-            <iframe src="${_escAttrBase(previewUrl)}" class="w-full flex-1 rounded-xl bg-white border" allow="autoplay"></iframe>
-            <div class="text-center text-[11px] text-gray-600">
-              ¿No carga la vista previa incrustada? <a href="${_escAttrBase(plan.driveUrl || previewUrl)}" target="_blank" rel="noopener noreferrer" class="text-red-800 font-bold underline">Abrir directamente en Google Drive ↗</a>
-            </div>
-          </div>
-        `;
-      } else {
-        cont.innerHTML = `<div class="bg-white p-6 rounded-2xl border text-center space-y-3">
-          <p class="text-xs font-bold text-gray-800">${_escBase(plan.archivoNombre)}</p>
-          <p class="text-xs text-gray-500">Descarga el archivo para abrirlo en tu equipo.</p>
-          <button type="button" onclick="descargarPlaneacionArchivo('${_escAttrBase(plan.id)}')" class="px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl">⬇️ Descargar Archivo</button>
-        </div>`;
-      }
+      cont.innerHTML = _construirHTMLVisorArchivoNube(plan.titulo, plan.archivoNombre, plan, `descargarPlaneacionArchivo('${_escAttrBase(plan.id)}')`);
       modal.classList.remove('hidden');
     }
 
@@ -7491,7 +7407,7 @@
           };
 
           dbDocumentosInstitucionales.unshift(nuevoDoc);
-          guardarModuloLocalYNube('config_general');
+          guardarModuloLocalYNube('documentos_institucionales');
           registrarActividadAuditoria('Publicó Documento Institucional', `Subió "${nombre}" (${nuevoDoc.archivoNombre}) a Google Drive.`);
 
           document.getElementById('docInstNombre').value = '';
@@ -7515,23 +7431,28 @@
     function verDocumentoInstitucionalModal(id) {
       const doc = dbDocumentosInstitucionales.find(d => d.id === id);
       if (!doc) return alert('⚠️ Documento no encontrado.');
-      const previewUrl = doc.drivePreviewUrl || (doc.driveId ? `https://drive.google.com/file/d/${doc.driveId}/preview` : '') || doc.driveUrl || '';
-      if (!previewUrl) return alert('⚠️ Vista previa no disponible.');
       let modal = document.getElementById('modalVisorPlaneacion');
       if (!modal) {
-        verPlaneacionModal(id);
-        return;
+        modal = document.createElement('div');
+        modal.id = 'modalVisorPlaneacion';
+        modal.className = 'fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4';
+        modal.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-red-800 text-white px-5 py-3 flex items-center justify-between gap-2">
+              <strong id="modalPlanTitulo" class="text-xs uppercase truncate"></strong>
+              <div class="space-x-2 shrink-0">
+                <button type="button" id="btnModalDescargarPlan" class="px-3 py-1 bg-white text-red-800 font-bold text-xs rounded-lg">⬇️ Descargar</button>
+                <button type="button" onclick="document.getElementById('modalVisorPlaneacion').classList.add('hidden')" class="px-3 py-1 bg-red-950 text-white font-bold text-xs rounded-lg">✖ Cerrar</button>
+              </div>
+            </div>
+            <div id="modalPlanContenido" class="flex-1 overflow-auto bg-gray-100 p-4 flex items-center justify-center"></div>
+          </div>
+        `;
+        document.body.appendChild(modal);
       }
       document.getElementById('modalPlanTitulo').textContent = `${doc.nombre} (${doc.archivoNombre})`;
       document.getElementById('btnModalDescargarPlan').onclick = () => descargarDocumentoInstitucional(doc.id);
-      document.getElementById('modalPlanContenido').innerHTML = `
-        <div class="w-full h-[70vh] flex flex-col gap-2">
-          <iframe src="${_escAttrBase(previewUrl)}" class="w-full flex-1 rounded-xl bg-white border" allow="autoplay"></iframe>
-          <div class="text-center text-[11px] text-gray-600">
-            <a href="${_escAttrBase(doc.driveUrl || previewUrl)}" target="_blank" rel="noopener noreferrer" class="text-red-800 font-bold underline">Abrir en Google Drive ↗</a>
-          </div>
-        </div>
-      `;
+      document.getElementById('modalPlanContenido').innerHTML = _construirHTMLVisorArchivoNube(doc.nombre, doc.archivoNombre, doc, `descargarDocumentoInstitucional('${_escAttrBase(doc.id)}')`);
       modal.classList.remove('hidden');
     }
 
@@ -7549,7 +7470,7 @@
       if (!confirm(`¿Eliminar "${doc.nombre}" del repositorio?`)) return;
       if (doc.driveId) eliminarArchivoEnDrive(doc.driveId);
       dbDocumentosInstitucionales = dbDocumentosInstitucionales.filter(d => d.id !== id);
-      guardarModuloLocalYNube('config_general');
+      guardarModuloLocalYNube('documentos_institucionales');
       registrarActividadAuditoria('Eliminó Documento Institucional', `Eliminó "${doc.nombre}".`);
       renderizarDocumentosDirectivo();
       renderizarDocumentosDocente();
@@ -7678,6 +7599,76 @@
       return [];
     }
 
+    function obtenerAlumnosDeGrupoTS(grupo, cicloSel = null) {
+      const cicloObj = cicloSel || window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      const grupoLimpio = String(grupo || '').trim();
+      if (!grupoLimpio || !Array.isArray(dbAlumnos)) return [];
+
+      const partes = grupoLimpio.split('°');
+      const gradoBuscado = (partes[0] || '').trim();
+      const grupoBuscado = (partes[1] || '').replace(/^[1-3]°?/, '').trim();
+
+      return dbAlumnos
+        .filter(a => a && (!cicloObj || !a.ciclo || String(a.ciclo).trim() === String(cicloObj).trim()) && (
+          grupoLimpio.includes('°')
+            ? (String(a.grado || '').trim() === gradoBuscado && String(a.grupo || '').replace(/^[1-3]°?/, '').trim() === grupoBuscado)
+            : (_normalizarGrupoAlumno_(a) === grupoLimpio || String(a.grupo || '').trim() === grupoLimpio)
+        ))
+        .map((alu, idx) => ({
+          ...alu,
+          id: alu.id ?? idx,
+          nombre: _limpiarNombreSinNLTS(alu.name || alu.nombre || alu.alumno || ''),
+          nl: String(idx + 1),
+          grupo: grupoLimpio
+        }))
+        .filter(x => x.nombre);
+    }
+
+    function obtenerCartasCompromisoGuardadasTS() {
+      const p = safeGet(STORAGE_CARTAS_COMPROMISO_TS, []);
+      return Array.isArray(p) ? p : [];
+    }
+    function guardarListaCartasCompromisoTS(lista) {
+      safeSet(STORAGE_CARTAS_COMPROMISO_TS, lista);
+      programarSyncModulo('trabajo_social_docs');
+    }
+    function obtenerCitatoriosGuardadosTS() {
+      const p = safeGet(STORAGE_CITATORIOS_TS, []);
+      return Array.isArray(p) ? p : [];
+    }
+    function guardarListaCitatoriosTS(lista) {
+      safeSet(STORAGE_CITATORIOS_TS, lista);
+      programarSyncModulo('trabajo_social_docs');
+    }
+
+    function sincronizarFirmaTS() {
+      const resp = document.getElementById('tsRepResponsableInput');
+      const firma = document.getElementById('tsRepFirmaInput');
+      if (resp && firma) firma.value = resp.value;
+    }
+
+    function guardarNombreDirectorDefaultTS() {
+      const val = (document.getElementById('tsCartaDirectorInput')?.value || document.getElementById('tsCitDirectorInput')?.value || '').trim();
+      if (!val) return alert('Escribe el nombre del Director(a).');
+      if (dbMembrete && typeof dbMembrete === 'object') dbMembrete.director = val;
+      safeSet('est118_director_nombre', val);
+      guardarModuloLocalYNube('config_general');
+      actualizarVistaPreviaCartaCompromisoTS();
+      actualizarVistaPreviaCitatorioTS();
+      alert('✅ Nombre del Director(a) fijado y sincronizado.');
+    }
+
+    function guardarNombreTrabajoSocialDefaultTS() {
+      const val = (document.getElementById('tsCitTrabajoSocialInput')?.value || document.getElementById('tsRepResponsableInput')?.value || '').trim();
+      if (!val) return alert('Escribe el nombre de Trabajo Social.');
+      safeSet('est118_trabajo_social_nombre', val);
+      guardarModuloLocalYNube('config_general');
+      if (document.getElementById('tsRepResponsableInput')) document.getElementById('tsRepResponsableInput').value = val;
+      if (document.getElementById('tsRepFirmaInput')) document.getElementById('tsRepFirmaInput').value = val;
+      actualizarVistaPreviaCitatorioTS();
+      alert('✅ Nombre de Trabajo Social fijado y sincronizado.');
+    }
+
     function obtenerHTMLTrabajoSocial() {
       const cicloSel = window.tsCicloSeleccionado || cicloActivo;
       const subActiva = window.tsSubTabActiva || 'reportes';
@@ -7726,13 +7717,13 @@
                 </div>
                 <div>
                   <label for="tsRepAlumnoSelect" class="block font-bold text-gray-700 mb-1">2. Seleccionar Alumno del Grupo:</label>
-                  <select id="tsRepAlumnoSelect" onchange="alElegirAlumnoTSReportes()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white" disabled>
+                  <select id="tsRepAlumnoSelect" onchange="alElegirAlumnoTSReportes()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white">
                     <option value="">-- Primero elige un grupo --</option>
                   </select>
                 </div>
                 <div>
                   <label for="tsRepOrdenFecha" class="block font-bold text-gray-700 mb-1">Orden de Reportes Emitidos:</label>
-                  <select id="tsRepOrdenFecha" onchange="renderizarReportesEmitidosTS()" class="w-full p-2 border rounded-lg font-bold text-gray-800 bg-white">
+                  <select id="tsRepOrdenFecha" onchange="renderizarExpedienteAlumnoTS()" class="w-full p-2 border rounded-lg font-bold text-gray-800 bg-white">
                     <option value="desc" selected>Más recientes primero</option>
                     <option value="asc">Más antiguos primero</option>
                   </select>
@@ -7740,7 +7731,7 @@
               </div>
             </div>
 
-            <div id="tsPanelFormatoReporte" class="hidden bg-white p-5 rounded-xl border space-y-4 shadow-sm">
+            <div id="tsPanelFormatoReporte" class="bg-white p-5 rounded-xl border space-y-4 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                 <div>
                   <h4 class="font-extrabold text-sm text-amber-950 uppercase">📝 Formato de Reporte de Alumno (Trabajo Social)</h4>
@@ -7843,7 +7834,6 @@
               </div>
               <button type="button" onclick="renderizarAlertasInasistenciasTS()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-gray-100 border font-bold text-gray-700">🔄 Actualizar</button>
             </div>
-
             <div class="bg-white p-4 rounded-xl border space-y-3">
               <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                 <div>
@@ -7887,7 +7877,6 @@
               </div>
               <p id="tsInasDescripcionRegla" class="text-[11px] text-gray-500 pt-1"></p>
             </div>
-
             <div id="tsContenedorAlertasInasistencias" class="overflow-x-auto bg-white rounded-xl border p-2 max-h-96"></div>
           </div>
 
@@ -7913,7 +7902,7 @@
                 </div>
                 <div class="md:col-span-2">
                   <label for="tsCartaAlumnoSelect" class="block font-bold text-gray-700 mb-1">2. Elegir Alumno(a):</label>
-                  <select id="tsCartaAlumnoSelect" onchange="alElegirAlumnoTSCarta()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white" disabled>
+                  <select id="tsCartaAlumnoSelect" onchange="alElegirAlumnoTSCarta()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white">
                     <option value="">-- Primero elige un grupo --</option>
                   </select>
                 </div>
@@ -7984,7 +7973,7 @@
                 </div>
                 <div class="md:col-span-2">
                   <label for="tsCitAlumnoSelect" class="block font-bold text-gray-700 mb-1">2. Elegir Alumno(a):</label>
-                  <select id="tsCitAlumnoSelect" onchange="alElegirAlumnoTSCitatorio()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white" disabled>
+                  <select id="tsCitAlumnoSelect" onchange="alElegirAlumnoTSCitatorio()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white">
                     <option value="">-- Primero elige un grupo --</option>
                   </select>
                 </div>
@@ -8069,17 +8058,16 @@
             </div>
           </div>
 
-          <!-- NUEVA PESTAÑA: FICHA DE CANALIZACIÓN (ANEXO 3) -->
+          <!-- FICHA DE CANALIZACIÓN (ANEXO 3 — NO TABULAR, EDITABLE SOBRE LÍNEAS) -->
           <div id="subTSCanalizacion" class="${subActiva === 'canalizacion' ? '' : 'hidden'} bg-sky-50/70 p-5 rounded-xl border border-sky-200 space-y-4 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 pb-3">
               <div>
                 <h3 class="font-extrabold text-xs uppercase text-sky-950">🏥 Ficha de Canalización / Solicitud de Atención (ANEXO 3)</h3>
-                <p class="text-[11px] text-sky-900">Formato oficial de la Coordinación Estatal de Seguridad Escolar de Nuevo León (sin pie de página). Selecciona grupo y alumno para autocompletar los datos del estudiante; el resto queda listo para llenado a mano.</p>
+                <p class="text-[11px] text-sky-900">Formato oficial sin tablas (sin pie de página). Selecciona grupo y alumno para autocompletar los datos del estudiante y de la escuela; haz clic en cualquier línea para escribir.</p>
               </div>
               <button type="button" onclick="imprimirFichaCanalizacionTS()" class="bg-sky-900 hover:bg-sky-950 text-white font-bold px-4 py-2 rounded-xl shadow">🖨️ Imprimir / Guardar PDF</button>
             </div>
 
-            <!-- Logos y Encabezado exclusivos de Ficha de Canalización -->
             <div class="bg-white p-4 rounded-xl border border-sky-200 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-2">
                 <span class="text-xs font-extrabold uppercase text-sky-950">🏛️ Logos y Encabezado Exclusivos de Ficha de Canalización</span>
@@ -8153,7 +8141,6 @@
               </div>
             </div>
 
-            <!-- Selector de Grupo y Alumno -->
             <div class="bg-white p-4 rounded-xl border space-y-3">
               <div class="grid md:grid-cols-2 gap-4 items-end">
                 <div>
@@ -8164,16 +8151,15 @@
                 </div>
                 <div>
                   <label for="tsCanAlumnoSelect" class="block font-bold text-gray-700 mb-1">2. Seleccionar Alumno(a):</label>
-                  <select id="tsCanAlumnoSelect" onchange="actualizarVistaPreviaFichaCanalizacionTS()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white" disabled>
+                  <select id="tsCanAlumnoSelect" onchange="autocompletarAlumnoEnAnexo3()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white">
                     <option value="">-- Primero elige un grupo --</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <!-- Vista previa exacta del Anexo 3 -->
             <div class="bg-white p-5 rounded-xl border shadow-sm overflow-x-auto">
-              <div class="text-[11px] font-bold uppercase text-gray-400 mb-3">Vista previa — Anexo 3 (Sin pie de página)</div>
+              <div class="text-[11px] font-bold uppercase text-gray-400 mb-3">Formato editable — Anexo 3 (Sin tablas · Sin pie de página)</div>
               <div id="tsCanalizacionVistaPrevia" class="max-w-4xl mx-auto bg-white"></div>
             </div>
           </div>
@@ -8192,7 +8178,6 @@
                 </select>
               </div>
             </div>
-
             <div class="bg-white p-4 rounded-xl border space-y-3">
               <div class="grid md:grid-cols-2 gap-4 items-end">
                 <div>
@@ -8203,13 +8188,12 @@
                 </div>
                 <div>
                   <label for="tsExpAlumnoSelect" class="block font-bold text-gray-700 mb-1">2. Lista desplegable de alumnos del grupo:</label>
-                  <select id="tsExpAlumnoSelect" onchange="renderizarExpedientePestanaTS()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white" disabled>
+                  <select id="tsExpAlumnoSelect" onchange="renderizarExpedientePestanaTS()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white">
                     <option value="">-- Primero elige un grupo --</option>
                   </select>
                 </div>
               </div>
             </div>
-
             <div id="tsExpedientePestanaContenedor" class="bg-white p-4 rounded-xl border space-y-3">
               <p class="text-xs text-gray-400 text-center py-4">Selecciona un grupo y un alumno para ver su expediente.</p>
             </div>
@@ -8226,7 +8210,6 @@
                 <button type="button" onclick="imprimirFichaAlumnoTS()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-4 py-2 rounded-xl shadow">🖨️ Imprimir / Guardar PDF</button>
               </div>
             </div>
-
             <div class="bg-white p-4 rounded-xl border space-y-3">
               <div class="grid md:grid-cols-2 gap-4 items-end">
                 <div>
@@ -8237,13 +8220,12 @@
                 </div>
                 <div>
                   <label for="tsFichaAlumnoSelect" class="block font-bold text-gray-700 mb-1">2. Seleccionar Alumno(a):</label>
-                  <select id="tsFichaAlumnoSelect" onchange="renderizarFichaAlumnoTS()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white" disabled>
+                  <select id="tsFichaAlumnoSelect" onchange="renderizarFichaAlumnoTS()" class="w-full p-2 border rounded-lg font-bold text-gray-900 bg-white">
                     <option value="">-- Primero elige un grupo --</option>
                   </select>
                 </div>
               </div>
             </div>
-
             <div id="tsFichaContenedor" class="bg-white p-6 rounded-xl border shadow-sm">
               <p class="text-xs text-gray-400 text-center py-6">Selecciona un grupo y un alumno para desplegar su Ficha del Alumno.</p>
             </div>
@@ -8283,8 +8265,504 @@
       if (sub === 'ficha') inicializarSubTabFichaTS();
     }
 
+    function _poblarSelectGruposTS_(selectId, cicloSel) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const prev = sel.value;
+      const grupos = obtenerGruposDisponiblesTS(cicloSel);
+      sel.innerHTML = '<option value="">-- Seleccionar grupo --</option>' +
+        grupos.map(g => `<option value="${_escAttrTS(g)}">${_escTS(g)}</option>`).join('');
+      sel.disabled = false;
+      if (prev && grupos.includes(prev)) sel.value = prev;
+    }
+
+    function inicializarSubTabReportesTS() {
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      _poblarSelectGruposTS_('tsRepGrupoSelect', cicloSel);
+      const selAlu = document.getElementById('tsRepAlumnoSelect');
+      if (selAlu) {
+        selAlu.disabled = false;
+        if (!document.getElementById('tsRepGrupoSelect')?.value) {
+          selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        }
+      }
+      renderizarCatalogoReportesTS([]);
+      renderizarExpedienteAlumnoTS();
+    }
+
+    function cargarAlumnosGrupoTSReportes() {
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      const grupo = (document.getElementById('tsRepGrupoSelect')?.value || '').trim();
+      const selAlu = document.getElementById('tsRepAlumnoSelect');
+      if (!selAlu) return;
+
+      if (!grupo) {
+        selAlu.disabled = false;
+        selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        if (document.getElementById('tsRepGrupoTexto')) document.getElementById('tsRepGrupoTexto').value = '';
+        if (document.getElementById('tsRepAlumnoNombre')) document.getElementById('tsRepAlumnoNombre').value = '';
+        if (document.getElementById('tsRepNLTexto')) document.getElementById('tsRepNLTexto').value = '';
+        renderizarExpedienteAlumnoTS();
+        return;
+      }
+
+      const lista = obtenerAlumnosDeGrupoTS(grupo, cicloSel);
+      window._tsRepAlumnosGrupo = lista;
+      selAlu.disabled = false;
+      selAlu.innerHTML = '<option value="">-- Elegir alumno --</option>' +
+        lista.map((a, i) => `<option value="${i}">N.L. ${a.nl || (i + 1)} — ${_escTS(a.nombre)}</option>`).join('');
+      if (document.getElementById('tsRepGrupoTexto')) document.getElementById('tsRepGrupoTexto').value = grupo;
+      renderizarExpedienteAlumnoTS();
+    }
+
+    function alElegirAlumnoTSReportes() {
+      const grupo = (document.getElementById('tsRepGrupoSelect')?.value || '').trim();
+      const idx = document.getElementById('tsRepAlumnoSelect')?.value;
+      const lista = Array.isArray(window._tsRepAlumnosGrupo) ? window._tsRepAlumnosGrupo : [];
+      const alm = (idx !== '' && idx !== undefined) ? lista[Number(idx)] : null;
+      if (!alm) return;
+      if (document.getElementById('tsRepAlumnoNombre')) document.getElementById('tsRepAlumnoNombre').value = alm.nombre || '';
+      if (document.getElementById('tsRepGrupoTexto')) document.getElementById('tsRepGrupoTexto').value = grupo;
+      if (document.getElementById('tsRepNLTexto')) document.getElementById('tsRepNLTexto').value = alm.nl || '';
+      renderizarExpedienteAlumnoTS();
+    }
+
+    function obtenerCatalogoReportesTS() {
+      const base = obtenerCatalogoIncidenciasPrefecto();
+      const extra = safeGet(STORAGE_CATALOGO_INC_TS, []);
+      return Array.from(new Set([...base, ...(Array.isArray(extra) ? extra : [])]));
+    }
+
+    function renderizarCatalogoReportesTS(marcadas = []) {
+      const cat = obtenerCatalogoReportesTS();
+      const sel = document.getElementById('tsRepCatalogoSelect');
+      const box = document.getElementById('tsRepCheckboxesIncidencias');
+      if (sel) {
+        sel.innerHTML = '<option value="">-- Seleccionar incidencia --</option>' +
+          cat.map(c => `<option value="${_escAttrTS(c)}">${_escTS(c)}</option>`).join('');
+      }
+      if (box) {
+        box.innerHTML = cat.map((c, i) => `
+          <label class="flex items-center gap-2 p-2 bg-gray-50 border rounded-lg cursor-pointer">
+            <input type="checkbox" id="tsChkInc_${i}" data-inc="${_escAttrTS(c)}" ${marcadas.includes(c) ? 'checked' : ''} class="rounded text-blue-700">
+            <span class="text-gray-800 font-medium">${_escTS(c)}</span>
+          </label>
+        `).join('');
+      }
+    }
+
+    function marcarIncidenciaCatalogoTS() {
+      const val = document.getElementById('tsRepCatalogoSelect')?.value || '';
+      if (!val) return;
+      const chk = Array.from(document.querySelectorAll('#tsRepCheckboxesIncidencias input[type="checkbox"]')).find(el => el.dataset.inc === val);
+      if (chk) chk.checked = true;
+    }
+
+    function agregarIncidenciaCatalogoTS() {
+      const inp = document.getElementById('tsRepNuevaIncidenciaInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return alert('Escribe una incidencia.');
+      const extra = safeGet(STORAGE_CATALOGO_INC_TS, []);
+      if (!extra.includes(txt)) {
+        extra.push(txt);
+        safeSet(STORAGE_CATALOGO_INC_TS, extra);
+        programarSyncModulo('catalogos_incidencias');
+      }
+      const marcadas = Array.from(document.querySelectorAll('#tsRepCheckboxesIncidencias input[type="checkbox"]:checked')).map(el => el.dataset.inc);
+      if (!marcadas.includes(txt)) marcadas.push(txt);
+      inp.value = '';
+      renderizarCatalogoReportesTS(marcadas);
+    }
+
+    function borrarIncidenciaCatalogoTS() {
+      const val = document.getElementById('tsRepCatalogoSelect')?.value || '';
+      if (!val) return alert('Selecciona una incidencia.');
+      if (!confirm(`¿Borrar "${val}" del catálogo?`)) return;
+      const extra = safeGet(STORAGE_CATALOGO_INC_TS, []).filter(x => x !== val);
+      safeSet(STORAGE_CATALOGO_INC_TS, extra);
+      const prefCat = obtenerCatalogoIncidenciasPrefecto().filter(x => x !== val);
+      guardarCatalogoIncidenciasPrefecto(prefCat);
+      renderizarCatalogoReportesTS([]);
+    }
+
+    function guardarReporteDesdeTS() {
+      const grupo = (document.getElementById('tsRepGrupoTexto')?.value || document.getElementById('tsRepGrupoSelect')?.value || '').trim();
+      const nombreAlumno = _limpiarNombreSinNLTS(document.getElementById('tsRepAlumnoNombre')?.value || '');
+      const nl = (document.getElementById('tsRepNLTexto')?.value || '').trim();
+      const fecha = document.getElementById('tsRepFechaInput')?.value || new Date().toISOString().slice(0, 10);
+      const nota = (document.getElementById('tsRepNotaInput')?.value || '').trim();
+      const docente = (document.getElementById('tsRepResponsableInput')?.value || 'Trabajo Social').trim();
+      const firma = (document.getElementById('tsRepFirmaInput')?.value || docente).trim();
+      const incidencias = Array.from(document.querySelectorAll('#tsRepCheckboxesIncidencias input[type="checkbox"]:checked')).map(el => el.dataset.inc);
+
+      if (!grupo || !nombreAlumno) return alert('Selecciona un grupo y un alumno.');
+      if (incidencias.length === 0 && !nota) return alert('Marca al menos una incidencia o escribe una nota.');
+
+      const lista = obtenerReportesAlumnosPrefecto();
+      const nuevo = {
+        id: 'rep_ts_' + Date.now(),
+        ciclo: window.tsCicloSeleccionado || cicloActivo,
+        fecha,
+        nombreAlumno,
+        grupo,
+        nl,
+        incidencias,
+        nota,
+        docente,
+        firma,
+        atendidoTS: false,
+        fechaAtencionTS: null
+      };
+      lista.unshift(nuevo);
+      guardarListaReportesAlumnosPrefecto(lista);
+      if (document.getElementById('tsRepNotaInput')) document.getElementById('tsRepNotaInput').value = '';
+      renderizarCatalogoReportesTS([]);
+      renderizarExpedienteAlumnoTS();
+      renderizarAlertasTrabajoSocial();
+      alert('✅ Reporte de Trabajo Social guardado y sincronizado.');
+    }
+
+    function renderizarExpedienteAlumnoTS() {
+      const cont = document.getElementById('tsExpedienteAlumnoContenedor');
+      if (!cont) return;
+      const grupo = (document.getElementById('tsRepGrupoSelect')?.value || '').trim();
+      const alumno = _limpiarNombreSinNLTS(document.getElementById('tsRepAlumnoNombre')?.value || '');
+      if (!grupo || !alumno) {
+        cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Selecciona un grupo y un alumno para ver y registrar reportes de Trabajo Social.</p>';
+        return;
+      }
+      const orden = document.getElementById('tsRepOrdenFecha')?.value || 'desc';
+      const reps = obtenerReportesAlumnosPrefecto()
+        .filter(r => r && _limpiarNombreSinNLTS(r.nombreAlumno).toLowerCase() === alumno.toLowerCase() && (!r.grupo || r.grupo === grupo))
+        .sort((a, b) => orden === 'asc' ? String(a.fecha || '').localeCompare(String(b.fecha || '')) : String(b.fecha || '').localeCompare(String(a.fecha || '')));
+
+      cont.innerHTML = `
+        <div class="font-bold text-amber-950 text-xs border-b pb-2">Expediente de ${_escTS(alumno)} (${_escTS(grupo)}) — ${reps.length} reporte(s)</div>
+        ${reps.length ? reps.map(r => `
+          <div class="p-3 border rounded-xl bg-amber-50/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <b>${_escTS(r.fecha || '')}</b> · ${_escTS((r.incidencias || []).join(', ') || r.nota || 'Sin detalle')}
+              <div class="text-[11px] text-gray-500">Responsable: ${_escTS(r.docente || r.firma || '-')}</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="abrirEImprimirReporteGuardado('${_escAttrTS(r.nombreAlumno)}','${_escAttrTS(r.grupo)}',true)" class="px-2.5 py-1 rounded bg-red-700 text-white font-bold">🖨️ PDF</button>
+              <button type="button" onclick="alternarAtendidoTS('${_escAttrTS(r.id)}')" class="px-2.5 py-1 rounded bg-emerald-700 text-white font-bold">${r.atendidoTS ? 'Pendiente' : 'Atendido'}</button>
+              <button type="button" onclick="eliminarReporteDesdeTS('${_escAttrTS(r.id)}')" class="px-2.5 py-1 rounded bg-gray-200 text-gray-800 font-bold">🗑️</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-gray-400">Sin reportes para este alumno.</p>'}
+      `;
+    }
+
+    function renderizarAlertasTrabajoSocial() {
+      const cont = document.getElementById('tsContenedorAlertasReportes');
+      const badge = document.getElementById('tsBadgeAlertasPendientes');
+      const filtro = document.getElementById('tsFiltroEstadoAlertas')?.value || 'conPendientes';
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo;
+
+      const reps = obtenerReportesAlumnosPrefecto().filter(r => !r.ciclo || r.ciclo === cicloSel);
+      const mapa = new Map();
+      reps.forEach(r => {
+        const nom = _limpiarNombreSinNLTS(r.nombreAlumno || '');
+        if (!nom) return;
+        const key = `${r.grupo || ''}__${nom.toLowerCase()}`;
+        if (!mapa.has(key)) mapa.set(key, { nombre: nom, grupo: r.grupo || '-', total: 0, pendientes: 0 });
+        const item = mapa.get(key);
+        item.total++;
+        if (!r.atendidoTS) item.pendientes++;
+      });
+
+      const alertas = Array.from(mapa.values()).filter(x => x.total >= 3);
+      if (badge) badge.textContent = String(alertas.filter(x => x.pendientes > 0).length);
+      if (!cont) return;
+
+      const mostradas = alertas.filter(x => {
+        if (filtro === 'conPendientes') return x.pendientes > 0;
+        if (filtro === 'atendidos') return x.pendientes === 0;
+        return true;
+      });
+
+      if (!mostradas.length) {
+        cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">No hay alertas de reportes para el filtro seleccionado.</p>';
+        return;
+      }
+
+      cont.innerHTML = `<table class="w-full text-xs border-collapse"><thead><tr class="bg-red-50 border-b text-left"><th class="p-2">Alumno</th><th class="p-2">Grupo</th><th class="p-2 text-center">Total</th><th class="p-2 text-center">Pendientes</th><th class="p-2 text-right">Acción</th></tr></thead><tbody class="divide-y">${
+        mostradas.map(a => `<tr><td class="p-2 font-bold">${_escTS(a.nombre)}</td><td class="p-2">${_escTS(a.grupo)}</td><td class="p-2 text-center font-bold">${a.total}</td><td class="p-2 text-center font-extrabold text-red-700">${a.pendientes}</td><td class="p-2 text-right"><button type="button" onclick="irAExpedienteAlumnoTS('${_escAttrTS(a.grupo)}','${_escAttrTS(a.nombre)}')" class="px-2.5 py-1 rounded bg-indigo-700 text-white font-bold">Ver Expediente</button></td></tr>`).join('')
+      }</tbody></table>`;
+    }
+
+    function renderizarAlertasInasistenciasTS() {
+      const cont = document.getElementById('tsContenedorAlertasInasistencias');
+      const badge = document.getElementById('tsBadgeAlertasInasistencias');
+      const desc = document.getElementById('tsInasDescripcionRegla');
+      if (!cont) return;
+
+      const cant = Math.max(1, parseInt(document.getElementById('tsInasCantidadInput')?.value || '3', 10) || 3);
+      const temp = document.getElementById('tsInasTemporalidadSelect')?.value || 'seguidas';
+      const grupoFiltro = document.getElementById('tsInasGrupoFiltro')?.value || '';
+      const mesRef = parseInt(document.getElementById('tsInasMesReferencia')?.value || String(new Date().getMonth() + 1), 10);
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo;
+
+      safeSet('est118_ts_alerta_inas_cant', cant);
+      safeSet('est118_ts_alerta_inas_temp', temp);
+      if (desc) desc.textContent = `Regla activa: ${cant} falta(s) (${temp}) en ciclo ${cicloSel}.`;
+
+      const grupos = grupoFiltro ? [grupoFiltro] : obtenerGruposDisponiblesTS(cicloSel);
+      const hallazgos = [];
+
+      grupos.forEach(grp => {
+        const claveStorage = `EST118_asist_${cicloSel}_${grp}_mes_${mesRef}`;
+        const asist = (dbAsistenciaAlumnos && dbAsistenciaAlumnos[claveStorage]) || safeGet(claveStorage, {}) || {};
+        const alumnos = obtenerAlumnosDeGrupoTS(grp, cicloSel);
+        alumnos.forEach(alu => {
+          const diasMap = asist[alu.id] || {};
+          const fechas = Object.keys(diasMap).sort();
+          let faltas = 0;
+          if (temp === 'seguidas') {
+            let racha = 0;
+            fechas.forEach(f => {
+              if (diasMap[f] === 'F') { racha++; faltas = Math.max(faltas, racha); }
+              else racha = 0;
+            });
+          } else {
+            faltas = fechas.filter(f => diasMap[f] === 'F').length;
+          }
+          if (faltas >= cant) hallazgos.push({ grupo: grp, nombre: alu.nombre, faltas });
+        });
+      });
+
+      if (badge) badge.textContent = String(hallazgos.length);
+      if (!hallazgos.length) {
+        cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Sin alertas de inasistencias con los criterios actuales.</p>';
+        return;
+      }
+      cont.innerHTML = `<table class="w-full text-xs border-collapse"><thead><tr class="bg-rose-50 border-b text-left"><th class="p-2">Alumno</th><th class="p-2">Grupo</th><th class="p-2 text-center">Faltas (F)</th></tr></thead><tbody class="divide-y">${
+        hallazgos.map(h => `<tr><td class="p-2 font-bold">${_escTS(h.nombre)}</td><td class="p-2">${_escTS(h.grupo)}</td><td class="p-2 text-center font-extrabold text-rose-800">${h.faltas}</td></tr>`).join('')
+      }</tbody></table>`;
+    }
+
+    function inicializarSubTabCartaTS() {
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      _poblarSelectGruposTS_('tsCartaGrupoSelect', cicloSel);
+      const selAlu = document.getElementById('tsCartaAlumnoSelect');
+      if (selAlu) {
+        selAlu.disabled = false;
+        if (!document.getElementById('tsCartaGrupoSelect')?.value) {
+          selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        }
+      }
+      actualizarVistaPreviaCartaCompromisoTS();
+    }
+
+    function cargarAlumnosGrupoTSCarta() {
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      const grupo = (document.getElementById('tsCartaGrupoSelect')?.value || '').trim();
+      const selAlu = document.getElementById('tsCartaAlumnoSelect');
+      if (!selAlu) return;
+      if (!grupo) {
+        window._tsCartaAlumnosGrupo = [];
+        selAlu.disabled = false;
+        selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        actualizarVistaPreviaCartaCompromisoTS();
+        return;
+      }
+      const lista = obtenerAlumnosDeGrupoTS(grupo, cicloSel);
+      window._tsCartaAlumnosGrupo = lista;
+      selAlu.disabled = false;
+      selAlu.innerHTML = '<option value="">-- Elegir alumno(a) --</option>' +
+        lista.map((a, i) => `<option value="${i}">N.L. ${a.nl || (i + 1)} — ${_escTS(a.nombre)}</option>`).join('');
+      if (document.getElementById('tsCartaGrupoTexto')) document.getElementById('tsCartaGrupoTexto').value = grupo;
+      actualizarVistaPreviaCartaCompromisoTS();
+    }
+
+    function alElegirAlumnoTSCarta() {
+      const grupo = (document.getElementById('tsCartaGrupoSelect')?.value || '').trim();
+      const idx = document.getElementById('tsCartaAlumnoSelect')?.value;
+      const alm = (idx !== '' && idx !== undefined) ? window._tsCartaAlumnosGrupo[Number(idx)] : null;
+      if (document.getElementById('tsCartaAlumnoNombre')) document.getElementById('tsCartaAlumnoNombre').value = alm?.nombre || '';
+      if (document.getElementById('tsCartaGrupoTexto')) document.getElementById('tsCartaGrupoTexto').value = grupo;
+      if (document.getElementById('tsCartaNLTexto')) document.getElementById('tsCartaNLTexto').value = alm?.nl || '';
+      actualizarVistaPreviaCartaCompromisoTS();
+    }
+
+    function generarHTMLDocumentoCartaCompromisoTS() {
+      const alumno = (document.getElementById('tsCartaAlumnoNombre')?.value || '___________________________').trim();
+      const grupo = (document.getElementById('tsCartaGrupoTexto')?.value || '_____').trim();
+      const nl = (document.getElementById('tsCartaNLTexto')?.value || '___').trim();
+      const tutor = (document.getElementById('tsCartaTutorInput')?.value || '___________________________').trim();
+      const director = (document.getElementById('tsCartaDirectorInput')?.value || dbMembrete?.director || 'Director(a)').trim();
+      const fecha = document.getElementById('tsCartaFechaInput')?.value || new Date().toISOString().slice(0, 10);
+      const enc = typeof construirEncabezadoInstitucionalHTML === 'function'
+        ? construirEncabezadoInstitucionalHTML('CARTA COMPROMISO DE CORRESPONSABILIDAD ESCOLAR', { modo: 'documento', ciclo: cicloActivo })
+        : '';
+
+      return `
+        ${enc}
+        <div style="text-align:right;font-size:12px;margin-bottom:14px;">Linares, N.L., a ${_escTS(fecha)}</div>
+        <p style="text-align:justify;font-size:12px;line-height:1.7;">Quien suscribe, <b>${_escTS(tutor)}</b>, madre, padre o tutor(a) del/la estudiante <b>${_escTS(alumno)}</b> (Grupo: <b>${_escTS(grupo)}</b>, N.L.: <b>${_escTS(nl)}</b>), asume el compromiso formativo de acompañar su asistencia, puntualidad, materiales y convivencia escolar durante el ciclo <b>${_escTS(cicloActivo)}</b>.</p>
+        <div class="doc-firmas-fila" style="display:flex;justify-content:space-around;gap:24px;margin-top:64px;text-align:center;font-size:12px;">
+          <div style="border-top:1px solid #111827;padding-top:6px;min-width:220px;"><b>${_escTS(tutor)}</b><br>Madre, Padre o Tutor(a)</div>
+          <div style="border-top:1px solid #111827;padding-top:6px;min-width:220px;"><b>${_escTS(director)}</b><br>Director(a) del Plantel</div>
+        </div>
+      `;
+    }
+
+    function actualizarVistaPreviaCartaCompromisoTS() {
+      const vp = document.getElementById('tsCartaVistaPrevia');
+      if (vp) vp.innerHTML = generarHTMLDocumentoCartaCompromisoTS();
+    }
+
+    function guardarCartaCompromisoEnExpedienteTS() {
+      const alumno = _limpiarNombreSinNLTS(document.getElementById('tsCartaAlumnoNombre')?.value || '');
+      const grupo = (document.getElementById('tsCartaGrupoTexto')?.value || '').trim();
+      if (!alumno || !grupo) return alert('Selecciona un grupo y un alumno.');
+      const lista = obtenerCartasCompromisoGuardadasTS();
+      lista.unshift({
+        id: 'carta_' + Date.now(),
+        ciclo: cicloActivo,
+        fecha: document.getElementById('tsCartaFechaInput')?.value || new Date().toISOString().slice(0, 10),
+        nombreAlumno: alumno,
+        grupo,
+        nl: (document.getElementById('tsCartaNLTexto')?.value || '').trim(),
+        tutor: (document.getElementById('tsCartaTutorInput')?.value || '').trim(),
+        director: (document.getElementById('tsCartaDirectorInput')?.value || '').trim(),
+        htmlDocumento: generarHTMLDocumentoCartaCompromisoTS(),
+        estado: 'Pendiente'
+      });
+      guardarListaCartasCompromisoTS(lista);
+      alert('✅ Carta Compromiso guardada en el expediente del alumno.');
+    }
+
+    function imprimirCartaCompromisoTS() {
+      const win = window.open('', '_blank', 'width=900,height=760');
+      if (!win) return alert('Permite las ventanas emergentes para imprimir.');
+      win.document.write(_envolverDocumentoOficialHoja(generarHTMLDocumentoCartaCompromisoTS(), 'Carta Compromiso - EST 118', true));
+      win.document.close();
+    }
+
+    function inicializarSubTabCitatorioTS() {
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      _poblarSelectGruposTS_('tsCitGrupoSelect', cicloSel);
+      const selAlu = document.getElementById('tsCitAlumnoSelect');
+      if (selAlu) {
+        selAlu.disabled = false;
+        if (!document.getElementById('tsCitGrupoSelect')?.value) {
+          selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        }
+      }
+      actualizarVistaPreviaCitatorioTS();
+    }
+
+    function cargarAlumnosGrupoTSCitatorio() {
+      const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
+      const grupo = (document.getElementById('tsCitGrupoSelect')?.value || '').trim();
+      const selAlu = document.getElementById('tsCitAlumnoSelect');
+      if (!selAlu) return;
+      if (!grupo) {
+        window._tsCitatorioAlumnosGrupo = [];
+        selAlu.disabled = false;
+        selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        actualizarVistaPreviaCitatorioTS();
+        return;
+      }
+      const lista = obtenerAlumnosDeGrupoTS(grupo, cicloSel);
+      window._tsCitatorioAlumnosGrupo = lista;
+      selAlu.disabled = false;
+      selAlu.innerHTML = '<option value="">-- Elegir alumno(a) --</option>' +
+        lista.map((a, i) => `<option value="${i}">N.L. ${a.nl || (i + 1)} — ${_escTS(a.nombre)}</option>`).join('');
+      if (document.getElementById('tsCitGrupoTexto')) document.getElementById('tsCitGrupoTexto').value = grupo;
+      actualizarVistaPreviaCitatorioTS();
+    }
+
+    function alElegirAlumnoTSCitatorio() {
+      const grupo = (document.getElementById('tsCitGrupoSelect')?.value || '').trim();
+      const idx = document.getElementById('tsCitAlumnoSelect')?.value;
+      const alm = (idx !== '' && idx !== undefined) ? window._tsCitatorioAlumnosGrupo[Number(idx)] : null;
+      if (document.getElementById('tsCitAlumnoNombre')) document.getElementById('tsCitAlumnoNombre').value = alm?.nombre || '';
+      if (document.getElementById('tsCitGrupoTexto')) document.getElementById('tsCitGrupoTexto').value = grupo;
+      if (document.getElementById('tsCitNLTexto')) document.getElementById('tsCitNLTexto').value = alm?.nl || '';
+      actualizarVistaPreviaCitatorioTS();
+    }
+
+    function cargarReportesEnMotivoCitatorioTS() {
+      const alumno = _limpiarNombreSinNLTS(document.getElementById('tsCitAlumnoNombre')?.value || '');
+      const grupo = (document.getElementById('tsCitGrupoTexto')?.value || '').trim();
+      if (!alumno) return alert('Primero elige un alumno.');
+      const reps = obtenerReportesAlumnosPrefecto().filter(r => _limpiarNombreSinNLTS(r.nombreAlumno).toLowerCase() === alumno.toLowerCase() && (!grupo || r.grupo === grupo));
+      if (!reps.length) return alert('Este alumno no tiene reportes registrados.');
+      const txt = reps.map(r => `• (${r.fecha}) ${(r.incidencias || []).join(', ') || r.nota || ''}`).join('\n');
+      const area = document.getElementById('tsCitMotivoInput');
+      if (area) area.value = txt;
+      actualizarVistaPreviaCitatorioTS();
+    }
+
+    function generarHTMLDocumentoCitatorioTS() {
+      const alumno = (document.getElementById('tsCitAlumnoNombre')?.value || '___________________________').trim();
+      const grupo = (document.getElementById('tsCitGrupoTexto')?.value || '_____').trim();
+      const nl = (document.getElementById('tsCitNLTexto')?.value || '___').trim();
+      const tutor = (document.getElementById('tsCitTutorInput')?.value || '___________________________').trim();
+      const fechaEmision = document.getElementById('tsCitFechaEmisionInput')?.value || new Date().toISOString().slice(0, 10);
+      const fechaCita = document.getElementById('tsCitFechaCitaInput')?.value || '';
+      const horaCita = document.getElementById('tsCitHoraCitaInput')?.value || '';
+      const area = (document.getElementById('tsCitAreaAtencionInput')?.value || 'Trabajo Social y Dirección Escolar').trim();
+      const motivo = (document.getElementById('tsCitMotivoInput')?.value || 'Seguimiento académico, de asistencia o convivencia.').trim();
+      const director = (document.getElementById('tsCitDirectorInput')?.value || dbMembrete?.director || 'Director(a)').trim();
+      const tsNombre = (document.getElementById('tsCitTrabajoSocialInput')?.value || 'Trabajo Social').trim();
+
+      const enc = typeof construirEncabezadoInstitucionalHTML === 'function'
+        ? construirEncabezadoInstitucionalHTML('CITATORIO OFICIAL', { modo: 'documento', ciclo: cicloActivo })
+        : '';
+
+      return `
+        ${enc}
+        <div style="text-align:right;font-size:12px;margin-bottom:14px;">Linares, N.L., a ${_escTS(fechaEmision)}</div>
+        <p style="font-size:12px;"><b>C. ${_escTS(tutor)}</b><br>Madre, Padre o Tutor(a) de <b>${_escTS(alumno)}</b> (${_escTS(grupo)}, N.L. ${_escTS(nl)})</p>
+        <p style="text-align:justify;font-size:12px;line-height:1.7;">Por medio de la presente se le solicita acudir a <b>${_escTS(area)}</b> el día <b>${_escTS(fechaCita)}</b> a las <b>${_escTS(horaCita)}</b> hrs., por el siguiente motivo:</p>
+        <div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;white-space:pre-wrap;font-size:12px;">${_escTS(motivo)}</div>
+        <div class="doc-firmas-fila" style="display:flex;justify-content:space-around;gap:24px;margin-top:64px;text-align:center;font-size:12px;">
+          <div style="border-top:1px solid #111827;padding-top:6px;min-width:220px;"><b>${_escTS(tsNombre)}</b><br>Trabajo Social</div>
+          <div style="border-top:1px solid #111827;padding-top:6px;min-width:220px;"><b>${_escTS(director)}</b><br>Director(a) del Plantel</div>
+        </div>
+      `;
+    }
+
+    function actualizarVistaPreviaCitatorioTS() {
+      const vp = document.getElementById('tsCitVistaPrevia');
+      if (vp) vp.innerHTML = generarHTMLDocumentoCitatorioTS();
+    }
+
+    function guardarCitatorioEnExpedienteTS() {
+      const alumno = _limpiarNombreSinNLTS(document.getElementById('tsCitAlumnoNombre')?.value || '');
+      const grupo = (document.getElementById('tsCitGrupoTexto')?.value || '').trim();
+      if (!alumno || !grupo) return alert('Selecciona un grupo y un alumno.');
+      const lista = obtenerCitatoriosGuardadosTS();
+      lista.unshift({
+        id: 'cit_' + Date.now(),
+        ciclo: cicloActivo,
+        fechaEmision: document.getElementById('tsCitFechaEmisionInput')?.value || new Date().toISOString().slice(0, 10),
+        fechaCita: document.getElementById('tsCitFechaCitaInput')?.value || '',
+        horaCita: document.getElementById('tsCitHoraCitaInput')?.value || '',
+        nombreAlumno: alumno,
+        grupo,
+        nl: (document.getElementById('tsCitNLTexto')?.value || '').trim(),
+        tutor: (document.getElementById('tsCitTutorInput')?.value || '').trim(),
+        htmlDocumento: generarHTMLDocumentoCitatorioTS(),
+        estado: 'Pendiente'
+      });
+      guardarListaCitatoriosTS(lista);
+      alert('✅ Citatorio guardado en el expediente del alumno.');
+    }
+
+    function imprimirCitatorioTS() {
+      const win = window.open('', '_blank', 'width=900,height=760');
+      if (!win) return alert('Permite las ventanas emergentes para imprimir.');
+      win.document.write(_envolverDocumentoOficialHoja(generarHTMLDocumentoCitatorioTS(), 'Citatorio - EST 118', true));
+      win.document.close();
+    }
+
     // =========================================================================
-    // FICHA DE CANALIZACIÓN / SOLICITUD DE ATENCIÓN (ANEXO 3 — NUEVO LEÓN)
+    // FICHA DE CANALIZACIÓN (ANEXO 3 — NO TABULAR, EDITABLE SOBRE LÍNEAS)
     // =========================================================================
     function _separarNombreApellidos_(nombreCompleto) {
       const partes = String(nombreCompleto || '').trim().split(/\s+/).filter(Boolean);
@@ -8295,12 +8773,8 @@
           materno: partes[partes.length - 1]
         };
       }
-      if (partes.length === 3) {
-        return { nombres: partes[0], paterno: partes[1], materno: partes[2] };
-      }
-      if (partes.length === 2) {
-        return { nombres: partes[0], paterno: partes[1], materno: '' };
-      }
+      if (partes.length === 3) return { nombres: partes[0], paterno: partes[1], materno: partes[2] };
+      if (partes.length === 2) return { nombres: partes[0], paterno: partes[1], materno: '' };
       return { nombres: partes[0] || '', paterno: '', materno: '' };
     }
 
@@ -8308,19 +8782,15 @@
       const cicloSel = window.tsCicloSeleccionado || cicloActivo || '2026-2027';
       if (typeof cargarControlesLogosCanalizacion === 'function') cargarControlesLogosCanalizacion();
 
-      const selGrupo = document.getElementById('tsCanGrupoSelect');
-      if (!selGrupo) return;
-      const prev = selGrupo.value;
-      const grupos = obtenerGruposDisponiblesTS(cicloSel);
-      selGrupo.innerHTML = '<option value="">-- Seleccionar grupo --</option>' + grupos.map(g => `<option value="${_escAttrTS(g)}">${_escTS(g)}</option>`).join('');
-      if (prev && grupos.includes(prev)) {
-        selGrupo.value = prev;
-        cargarAlumnosGrupoTSCanalizacion();
-      } else {
-        const selAlu = document.getElementById('tsCanAlumnoSelect');
-        if (selAlu) { selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>'; selAlu.disabled = true; }
-        actualizarVistaPreviaFichaCanalizacionTS();
+      _poblarSelectGruposTS_('tsCanGrupoSelect', cicloSel);
+      const selAlu = document.getElementById('tsCanAlumnoSelect');
+      if (selAlu) {
+        selAlu.disabled = false;
+        if (!document.getElementById('tsCanGrupoSelect')?.value) {
+          selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
+        }
       }
+      actualizarVistaPreviaFichaCanalizacionTS();
     }
 
     function cargarAlumnosGrupoTSCanalizacion() {
@@ -8331,8 +8801,8 @@
 
       if (!grupo) {
         window._tsCanalizacionAlumnosGrupo = [];
+        selAlu.disabled = false;
         selAlu.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
-        selAlu.disabled = true;
         actualizarVistaPreviaFichaCanalizacionTS();
         return;
       }
@@ -8345,131 +8815,136 @@
       actualizarVistaPreviaFichaCanalizacionTS();
     }
 
+    function autocompletarAlumnoEnAnexo3() {
+      const grupo = (document.getElementById('tsCanGrupoSelect')?.value || '').trim();
+      const idx = document.getElementById('tsCanAlumnoSelect')?.value;
+      const lista = Array.isArray(window._tsCanalizacionAlumnosGrupo) ? window._tsCanalizacionAlumnosGrupo : [];
+      const alm = (idx !== '' && idx !== undefined) ? lista[Number(idx)] : null;
+      const sep = _separarNombreApellidos_(alm?.nombre || alm?.name || '');
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('anexo3AluNombres', sep.nombres);
+      setVal('anexo3AluPaterno', sep.paterno);
+      setVal('anexo3AluMaterno', sep.materno);
+      setVal('anexo3AluGrado', alm?.grado || (grupo ? grupo.split('°')[0] : ''));
+      setVal('anexo3AluGrupo', alm?.grupo ? String(alm.grupo).replace(/^[1-3]°?/, '').trim() : (grupo ? grupo.split('°')[1] || '' : ''));
+    }
+
     function _construirHTMLAnexo3Canalizacion(alumnoObj = null, grupoSel = '') {
       const cicloParts = String(cicloActivo || '2026-2027').split('-');
-      const cicloInicio = _escTS((cicloParts[0] || '20').slice(-2));
-      const cicloFin = _escTS((cicloParts[1] || '27').slice(-2));
+      const cicloInicio = _escAttrTS((cicloParts[0] || '20').slice(-2));
+      const cicloFin = _escAttrTS((cicloParts[1] || '27').slice(-2));
 
-      const nombreEscuela = _escTS(dbMembrete?.nombreEscuela || 'Escuela Secundaria Técnica 118 "Ignacio de la Llave"');
-      const cct = _escTS(dbMembrete?.cct || '19DST0118E');
-      const turno = _escTS(dbMembrete?.turno || 'Matutino');
-      const zona = _escTS(dbMembrete?.zona || '11');
-      const region = _escTS(dbMembrete?.region || '7');
+      const nombreEscuela = _escAttrTS(dbMembrete?.nombreEscuela || 'Escuela Secundaria Técnica 118 "Ignacio de la Llave"');
+      const cct = _escAttrTS(dbMembrete?.cct || '19DST0118E');
+      const turno = _escAttrTS(dbMembrete?.turno || 'Matutino');
+      const zona = _escAttrTS(dbMembrete?.zona || '11');
+      const region = _escAttrTS(dbMembrete?.region || '7');
+      const direccionEsc = _escAttrTS(dbMembrete?.direccion || 'Lirio 210, Fracc. Bugambilias, La Petaca');
+      const municipioEsc = _escAttrTS(dbMembrete?.ubicacion || 'Linares, N. L.');
+      const hoyISO = new Date().toISOString().slice(0, 10);
 
       const sep = _separarNombreApellidos_(alumnoObj?.nombre || alumnoObj?.name || '');
-      const gradoStr = _escTS(alumnoObj?.grado || (grupoSel ? grupoSel.split('°')[0] : ''));
-      const grupoStr = _escTS(alumnoObj?.grupo ? String(alumnoObj.grupo).replace(/^[1-3]°?/, '').trim() : (grupoSel ? grupoSel.split('°')[1] || '' : ''));
+      const gradoStr = _escAttrTS(alumnoObj?.grado || (grupoSel ? grupoSel.split('°')[0] : ''));
+      const grupoStr = _escAttrTS(alumnoObj?.grupo ? String(alumnoObj.grupo).replace(/^[1-3]°?/, '').trim() : (grupoSel ? grupoSel.split('°')[1] || '' : ''));
 
       const encabezadoOficial = typeof construirEncabezadoInstitucionalHTML === 'function'
         ? construirEncabezadoInstitucionalHTML('', { modo: 'canalizacion', colorAcento: '#111827' })
         : '';
 
+      const lineaCls = 'border-0 border-b border-gray-800 bg-transparent px-1 py-0.5 text-xs font-semibold text-gray-900 focus:outline-none focus:border-sky-800';
+
       return `
-        <div class="anexo3-hoja" style="font-family:Arial,Helvetica,sans-serif;color:#111827;font-size:10.5px;line-height:1.3;">
+        <div class="anexo3-hoja space-y-3 text-gray-900" style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.45;">
           ${encabezadoOficial}
-          <div style="text-align:center;font-weight:900;font-size:12px;margin:6px 0 2px 0;">ANEXO 3</div>
-          <div style="text-align:center;font-weight:800;font-size:12.5px;margin-bottom:8px;">Ficha de Canalización/Solicitud de Atención</div>
-          <div style="text-align:center;font-weight:700;font-size:11px;margin-bottom:10px;">Ciclo escolar 20<span style="display:inline-block;min-width:26px;border-bottom:1px solid #111827;text-align:center;">${cicloInicio}</span> - 20<span style="display:inline-block;min-width:26px;border-bottom:1px solid #111827;text-align:center;">${cicloFin}</span></div>
-
-          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
-            <tr>
-              <td colspan="2" style="border:1px solid #374151;padding:4px 6px;"><b>Escuela:</b> ${nombreEscuela}</td>
-              <td style="border:1px solid #374151;padding:4px 6px;width:19%;"><b>CCT:</b> ${cct}</td>
-              <td style="border:1px solid #374151;padding:4px 6px;width:19%;"><b>Turno:</b> ${turno}</td>
-            </tr>
-            <tr>
-              <td rowspan="2" style="border:1px solid #374151;padding:4px 6px;width:18%;vertical-align:top;"><b>Dirección:</b></td>
-              <td style="border:1px solid #374151;padding:4px 6px;"><b>Zona:</b> ${zona}</td>
-              <td style="border:1px solid #374151;padding:4px 6px;"><b>Fecha:</b></td>
-              <td style="border:1px solid #374151;padding:4px 6px;"><b>Región:</b> ${region}</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #374151;padding:6px;height:28px;">Calle / No.</td>
-              <td style="border:1px solid #374151;padding:6px;">Colonia</td>
-              <td style="border:1px solid #374151;padding:6px;">Municipio</td>
-            </tr>
-            <tr>
-              <td colspan="2" style="border:1px solid #374151;padding:5px 6px;"><b>Teléfono:</b></td>
-              <td colspan="2" style="border:1px solid #374151;padding:5px 6px;"><b>Correo electrónico:</b></td>
-            </tr>
-          </table>
-
-          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
-            <tr>
-              <td rowspan="2" style="border:1px solid #374151;padding:5px 6px;width:24%;font-weight:700;">Directivo/Maestro(a):</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Nombre(s)</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Apellido Paterno</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Apellido Materno</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #374151;padding:8px;height:28px;"></td>
-              <td style="border:1px solid #374151;padding:8px;"></td>
-              <td style="border:1px solid #374151;padding:8px;"></td>
-            </tr>
-          </table>
-
-          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
-            <tr>
-              <td rowspan="2" style="border:1px solid #374151;padding:5px 6px;width:24%;font-weight:700;">Nombre Estudiante:</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Nombre(s)</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Apellido Paterno</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Apellido Materno</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #374151;padding:6px;height:28px;font-weight:700;">${_escTS(sep.nombres)}</td>
-              <td style="border:1px solid #374151;padding:6px;font-weight:700;">${_escTS(sep.paterno)}</td>
-              <td style="border:1px solid #374151;padding:6px;font-weight:700;">${_escTS(sep.materno)}</td>
-            </tr>
-            <tr>
-              <td colspan="4" style="border:1px solid #374151;padding:5px 6px;">
-                <span style="display:inline-block;width:32%;"><b>Edad:</b></span>
-                <span style="display:inline-block;width:32%;"><b>Grado:</b> ${gradoStr}</span>
-                <span style="display:inline-block;width:32%;"><b>Grupo:</b> ${grupoStr}</span>
-              </td>
-            </tr>
-          </table>
-
-          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
-            <tr>
-              <td rowspan="3" style="border:1px solid #374151;padding:5px 6px;width:24%;font-weight:700;">Padre, Madre, Tutor, Tutora:</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Nombre(s)</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Apellido Paterno</td>
-              <td style="border:1px solid #374151;padding:4px 6px;">Apellido Materno</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #374151;padding:8px;height:28px;"></td>
-              <td style="border:1px solid #374151;padding:8px;"></td>
-              <td style="border:1px solid #374151;padding:8px;"></td>
-            </tr>
-            <tr>
-              <td colspan="2" style="border:1px solid #374151;padding:5px 6px;"><b>Teléfono:</b></td>
-              <td style="border:1px solid #374151;padding:5px 6px;"><b>Correo electrónico:</b></td>
-            </tr>
-          </table>
-
-          <div style="border:1px solid #374151;padding:6px 8px;margin-bottom:8px;">
-            <div style="font-size:10px;margin-bottom:4px;">Con el fin de brindar la atención adecuada, se le solicita que en las siguiente espacio describa detalladamente el motivo por el cual solicita la atención de estudiante:</div>
-            <div style="min-height:115px;"></div>
+          <div class="text-center font-black text-sm">ANEXO 3</div>
+          <div class="text-center font-extrabold text-sm">Ficha de Canalización/Solicitud de Atención</div>
+          <div class="text-center font-bold text-xs">
+            Ciclo escolar 20<input id="anexo3CicloIni" type="text" value="${cicloInicio}" class="w-10 text-center ${lineaCls}"> - 20<input id="anexo3CicloFin" type="text" value="${cicloFin}" class="w-10 text-center ${lineaCls}">
           </div>
 
-          <div style="border:1px solid #374151;padding:6px 8px;margin-bottom:28px;min-height:44px;">
-            <b>Nombre de la institución o área a la que se está canalizando al alumno(a):</b>
+          <div class="space-y-1.5 pt-2">
+            <div class="flex flex-wrap gap-2">
+              <span class="font-bold">Escuela:</span>
+              <input id="anexo3Escuela" type="text" value="${nombreEscuela}" class="flex-1 min-w-[220px] ${lineaCls}">
+              <span class="font-bold">CCT:</span>
+              <input id="anexo3CCT" type="text" value="${cct}" class="w-28 text-center ${lineaCls}">
+              <span class="font-bold">Turno:</span>
+              <input id="anexo3Turno" type="text" value="${turno}" class="w-24 text-center ${lineaCls}">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="font-bold">Dirección:</span>
+              <span class="font-bold">Zona:</span>
+              <input id="anexo3Zona" type="text" value="${zona}" class="w-16 text-center ${lineaCls}">
+              <span class="font-bold">Fecha:</span>
+              <input id="anexo3Fecha" type="text" value="${hoyISO}" class="w-28 text-center ${lineaCls}">
+              <span class="font-bold">Región:</span>
+              <input id="anexo3Region" type="text" value="${region}" class="w-16 text-center ${lineaCls}">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="anexo3Calle" type="text" value="${direccionEsc}" placeholder="Calle / No." class="flex-1 min-w-[180px] ${lineaCls}">
+              <input id="anexo3Colonia" type="text" placeholder="Colonia" class="w-40 ${lineaCls}">
+              <input id="anexo3Municipio" type="text" value="${municipioEsc}" placeholder="Municipio" class="w-36 ${lineaCls}">
+            </div>
+            <div class="flex flex-wrap gap-4">
+              <div class="flex-1 flex items-center gap-2"><span class="font-bold">Teléfono:</span><input id="anexo3TelEsc" type="text" class="flex-1 ${lineaCls}"></div>
+              <div class="flex-1 flex items-center gap-2"><span class="font-bold">Correo electrónico:</span><input id="anexo3CorreoEsc" type="text" class="flex-1 ${lineaCls}"></div>
+            </div>
           </div>
 
-          <table style="width:100%;border-collapse:collapse;text-align:center;font-size:10px;margin-bottom:10px;">
-            <tr>
-              <td style="width:33%;padding:28px 8px 4px 8px;border-bottom:1px solid #374151;"></td>
-              <td style="width:33%;padding:28px 8px 4px 8px;border-bottom:1px solid #374151;"></td>
-              <td style="width:33%;padding:28px 8px 4px 8px;border-bottom:1px solid #374151;"></td>
-            </tr>
-            <tr>
-              <td style="padding-top:4px;font-weight:700;">Nombre y firma del padre, madre, tutor o tutora</td>
-              <td style="padding-top:4px;font-weight:700;">Nombre y firma de directivo</td>
-              <td style="padding-top:4px;font-weight:700;">Sello del plantel</td>
-            </tr>
-          </table>
+          <div class="space-y-1 pt-2 border-t border-gray-300">
+            <div class="font-bold">Directivo/Maestro(a):</div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <input id="anexo3DocNombres" type="text" placeholder="Nombre(s)" class="${lineaCls}">
+              <input id="anexo3DocPaterno" type="text" placeholder="Apellido Paterno" class="${lineaCls}">
+              <input id="anexo3DocMaterno" type="text" placeholder="Apellido Materno" class="${lineaCls}">
+            </div>
+          </div>
 
-          <div style="text-align:center;font-size:9px;color:#374151;margin-top:8px;">
+          <div class="space-y-1 pt-2 border-t border-gray-300">
+            <div class="font-bold">Nombre Estudiante:</div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <input id="anexo3AluNombres" type="text" value="${_escAttrTS(sep.nombres)}" placeholder="Nombre(s)" class="${lineaCls}">
+              <input id="anexo3AluPaterno" type="text" value="${_escAttrTS(sep.paterno)}" placeholder="Apellido Paterno" class="${lineaCls}">
+              <input id="anexo3AluMaterno" type="text" value="${_escAttrTS(sep.materno)}" placeholder="Apellido Materno" class="${lineaCls}">
+            </div>
+            <div class="flex flex-wrap gap-6 pt-1">
+              <div class="flex items-center gap-2"><span class="font-bold">Edad:</span><input id="anexo3AluEdad" type="text" class="w-16 text-center ${lineaCls}"></div>
+              <div class="flex items-center gap-2"><span class="font-bold">Grado:</span><input id="anexo3AluGrado" type="text" value="${gradoStr}" class="w-16 text-center ${lineaCls}"></div>
+              <div class="flex items-center gap-2"><span class="font-bold">Grupo:</span><input id="anexo3AluGrupo" type="text" value="${grupoStr}" class="w-16 text-center ${lineaCls}"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1 pt-2 border-t border-gray-300">
+            <div class="font-bold">Padre, Madre, Tutor, Tutora:</div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <input id="anexo3TutorNombres" type="text" placeholder="Nombre(s)" class="${lineaCls}">
+              <input id="anexo3TutorPaterno" type="text" placeholder="Apellido Paterno" class="${lineaCls}">
+              <input id="anexo3TutorMaterno" type="text" placeholder="Apellido Materno" class="${lineaCls}">
+            </div>
+            <div class="flex flex-wrap gap-4 pt-1">
+              <div class="flex-1 flex items-center gap-2"><span class="font-bold">Teléfono:</span><input id="anexo3TelTutor" type="text" class="flex-1 ${lineaCls}"></div>
+              <div class="flex-1 flex items-center gap-2"><span class="font-bold">Correo electrónico:</span><input id="anexo3CorreoTutor" type="text" class="flex-1 ${lineaCls}"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1 pt-2 border-t border-gray-300">
+            <div class="text-[11px]">Con el fin de brindar la atención adecuada, se le solicita que en las siguiente espacio describa detalladamente el motivo por el cual solicita la atención de estudiante:</div>
+            <textarea id="anexo3Motivo" rows="5" class="w-full border-0 border-b border-gray-800 bg-transparent p-1 text-xs focus:outline-none focus:border-sky-800"></textarea>
+          </div>
+
+          <div class="space-y-1 pt-2">
+            <div class="font-bold">Nombre de la institución o área a la que se está canalizando al alumno(a):</div>
+            <input id="anexo3Institucion" type="text" class="w-full ${lineaCls}">
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 pt-12 text-center text-[11px] font-bold">
+            <div class="border-t border-gray-800 pt-1">Nombre y firma del padre, madre, tutor o tutora</div>
+            <div class="border-t border-gray-800 pt-1">Nombre y firma de directivo</div>
+            <div class="border-t border-gray-800 pt-1">Sello del plantel</div>
+          </div>
+
+          <div class="text-center text-[10px] text-gray-600 pt-4">
             <div>Subsecretaría de Educación Básica - Coordinación Estatal de Seguridad Escolar</div>
             <div>Plan de Guadalupe 401, Antonio I. Villarreal, Monterrey, Nuevo León. | Tel. 812020 5454, 812020 5452, 8120205455</div>
           </div>
@@ -8482,15 +8957,24 @@
       if (!cont) return;
       const grupo = (document.getElementById('tsCanGrupoSelect')?.value || '').trim();
       const idx = document.getElementById('tsCanAlumnoSelect')?.value;
-      const alm = (idx !== '' && idx !== undefined) ? window._tsCanalizacionAlumnosGrupo[Number(idx)] : null;
+      const lista = Array.isArray(window._tsCanalizacionAlumnosGrupo) ? window._tsCanalizacionAlumnosGrupo : [];
+      const alm = (idx !== '' && idx !== undefined) ? lista[Number(idx)] : null;
       cont.innerHTML = _construirHTMLAnexo3Canalizacion(alm, grupo);
     }
 
     function imprimirFichaCanalizacionTS() {
-      const grupo = (document.getElementById('tsCanGrupoSelect')?.value || '').trim();
-      const idx = document.getElementById('tsCanAlumnoSelect')?.value;
-      const alm = (idx !== '' && idx !== undefined) ? window._tsCanalizacionAlumnosGrupo[Number(idx)] : null;
-      const cuerpoHTML = _construirHTMLAnexo3Canalizacion(alm, grupo);
+      const cont = document.getElementById('tsCanalizacionVistaPrevia');
+      if (!cont || !cont.innerHTML.trim()) return;
+      const clon = cont.cloneNode(true);
+      clon.querySelectorAll('input, textarea').forEach(el => {
+        const span = document.createElement('span');
+        span.textContent = el.value || '';
+        span.style.cssText = 'display:inline-block;border-bottom:1px solid #111827;min-width:48px;padding:0 4px;font-weight:700;';
+        if (el.tagName === 'TEXTAREA') {
+          span.style.cssText = 'display:block;white-space:pre-wrap;min-height:95px;border-bottom:1px solid #111827;padding:4px 0;';
+        }
+        el.replaceWith(span);
+      });
 
       const win = window.open('', '_blank', 'width=860,height=980');
       if (!win) return alert('Permita las ventanas emergentes para imprimir el Anexo 3.');
@@ -8507,7 +8991,7 @@
           </style>
         </head>
         <body>
-          ${cuerpoHTML}
+          ${clon.innerHTML}
           <script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script>
         </body>
         </html>
@@ -8556,12 +9040,13 @@
       const grupos = obtenerGruposDisponiblesTS(cicloSel);
 
       selGrupo.innerHTML = `<option value="">-- Seleccionar grupo --</option>` + grupos.map(g => `<option value="${_escAttrTS(g)}">${_escTS(g)}</option>`).join('');
+      selGrupo.disabled = false;
       if (grupoPrevio && grupos.includes(grupoPrevio)) {
         selGrupo.value = grupoPrevio;
         cargarListaDesplegableGrupoExpedienteTS(alumnoPrevio);
       } else {
         selAlumno.innerHTML = `<option value="">-- Primero elige un grupo --</option>`;
-        selAlumno.disabled = true;
+        selAlumno.disabled = false;
         renderizarExpedientePestanaTS();
       }
     }
@@ -8575,7 +9060,7 @@
       const grupo = (selGrupo.value || '').trim();
       if (!grupo) {
         selAlumno.innerHTML = `<option value="">-- Primero elige un grupo --</option>`;
-        selAlumno.disabled = true;
+        selAlumno.disabled = false;
         renderizarExpedientePestanaTS();
         return;
       }
@@ -8870,11 +9355,12 @@
       const valorPrevio = selGrupo.value;
 
       selGrupo.innerHTML = '<option value="">-- Seleccionar grupo --</option>' + grupos.map(g => `<option value="${_escAttrTS(g)}">${_escTS(g)}</option>`).join('');
+      selGrupo.disabled = false;
       if (valorPrevio && grupos.includes(valorPrevio)) {
         selGrupo.value = valorPrevio;
         cargarAlumnosGrupoTSFicha();
       } else {
-        if (selAlumno) { selAlumno.innerHTML = '<option value="">-- Primero elige un grupo --</option>'; selAlumno.disabled = true; }
+        if (selAlumno) { selAlumno.innerHTML = '<option value="">-- Primero elige un grupo --</option>'; selAlumno.disabled = false; }
         if (cont) cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">Selecciona un grupo y un alumno para desplegar su Ficha del Alumno.</p>';
       }
     }
@@ -8888,7 +9374,7 @@
       const grupoElegido = selGrupo.value;
       if (!grupoElegido) {
         selAlumno.innerHTML = '<option value="">-- Primero elige un grupo --</option>';
-        selAlumno.disabled = true;
+        selAlumno.disabled = false;
         if (cont) cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">Selecciona un grupo y un alumno para desplegar su Ficha del Alumno.</p>';
         return;
       }
@@ -9247,7 +9733,7 @@
                 <div id="contenedorBotonesGruposPrefecto" class="flex flex-wrap gap-2">
                   ${gruposPermitidos.length === 0
                     ? '<span class="text-gray-400 italic">No hay grupos asignados a este prefecto en el ciclo actual.</span>'
-                    : gruposPermitidos.map(g => `<button type="button" onclick="seleccionarGrupoPrefectoDirecto('${_escAttrTS(g)}')" id="btnGrupoPref_${_escAttrTS(g)}" class="px-4 py-2 font-bold rounded-xl border bg-gray-100 text-gray-700 hover:bg-blue-50 transition shadow-sm">${_escTS(g)}</button>`).join('')
+                    : gruposPermitidos.map(g => `<button type="button" onclick="seleccionarGrupoPrefectoDirecto('${_escTS(g)}')" id="btnGrupoPref_${_escTS(g)}" class="px-4 py-2 font-bold rounded-xl border bg-gray-100 text-gray-700 hover:bg-blue-50 transition shadow-sm">${_escTS(g)}</button>`).join('')
                   }
                 </div>
                 <input type="hidden" id="prefGrupoActivoSel" value="">
@@ -9296,7 +9782,7 @@
                 <div id="contenedorGruposReportesPref" class="flex flex-wrap gap-2">
                   ${gruposPermitidos.length === 0
                     ? '<span class="text-gray-400 italic">No hay grupos asignados en el ciclo actual.</span>'
-                    : gruposPermitidos.map(g => `<button type="button" onclick="seleccionarGrupoReportePrefecto('${_escAttrTS(g)}')" id="btnGrupoRepPref_${_escAttrTS(g)}" class="px-4 py-2 font-bold rounded-xl border bg-gray-100 text-gray-700 hover:bg-blue-50 transition shadow-sm">${_escTS(g)}</button>`).join('')
+                    : gruposPermitidos.map(g => `<button type="button" onclick="seleccionarGrupoReportePrefecto('${_escTS(g)}')" id="btnGrupoRepPref_${_escTS(g)}" class="px-4 py-2 font-bold rounded-xl border bg-gray-100 text-gray-700 hover:bg-blue-50 transition shadow-sm">${_escTS(g)}</button>`).join('')
                   }
                 </div>
                 <input type="hidden" id="prefRepGrupoActivo" value="">
@@ -9531,6 +10017,13 @@
 
       if (sub === 'reportes') inicializarSubPrefecturaReportes();
       if (sub === 'docentes') inicializarAsistenciaPersonalDiaria();
+    }
+
+    function _anioCalendarioCiclo_(cicloSel, mesNum) {
+      const partes = String(cicloSel || cicloActivo || '2026-2027').split('-');
+      const inicio = parseInt(partes[0], 10) || 2026;
+      const fin = parseInt(partes[1], 10) || (inicio + 1);
+      return mesNum >= 8 ? inicio : fin;
     }
 
     function obtenerDiasHabilesMes(anio, mesNum) {
@@ -11704,36 +12197,6 @@
       document.body.classList.add('imprimiendo-reporte-incidencias');
       window.print();
       setTimeout(limpiar, 1500);
-    }
-    if (typeof obtenerGruposDisponiblesTS !== 'function') {
-      function obtenerGruposDisponiblesTS(cicloSel) {
-        const gruposSet = new Set();
-        const cicloActual = cicloSel || window.tsCicloSeleccionado || cicloActivo || '2026-2027';
-
-        if (typeof obtenerGruposPorCiclo === 'function') {
-          (obtenerGruposPorCiclo(cicloActual) || []).forEach(g => g && gruposSet.add(String(g).trim()));
-        }
-
-        if (gruposSet.size === 0 && typeof dbGruposConfig !== 'undefined' && dbGruposConfig) {
-          const extraer = (cfg) => {
-            if (!cfg || typeof cfg !== 'object') return;
-            Object.values(cfg).forEach(arr => (arr || []).forEach(g => g && gruposSet.add(String(g).trim())));
-          };
-          extraer(dbGruposConfig[cicloActual]);
-          if (gruposSet.size === 0 && dbGruposConfig['2026-2027']) extraer(dbGruposConfig['2026-2027']);
-        }
-
-        if (Array.isArray(dbAlumnos)) {
-          dbAlumnos.forEach(a => {
-            if (a && (!a.ciclo || a.ciclo === cicloActual)) {
-              const grp = typeof _normalizarGrupoAlumno_ === 'function' ? _normalizarGrupoAlumno_(a) : (a.grupo || '');
-              if (grp) gruposSet.add(String(grp).trim());
-            }
-          });
-        }
-
-        return Array.from(gruposSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
-      }
     }
   </script>
   <div id="areaImpresionReporteIncidencias" style="display: none;"></div>
