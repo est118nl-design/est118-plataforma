@@ -194,76 +194,91 @@
   </div>
 
  <!-- BOTÓN FLOTANTE Y MODAL ACERCA DE / AUTOR (NO SE IMPRIME) -->
-  <button type="button" onclick="abrirModalAcercaDe()" class="no-print fixed bottom-4 right-4 z-40 flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-lg px-3.5 py-2 rounded-full text-xs font-bold transition" title="Acerca del Sistema / Créditos de Autoría">
-    <span class="w-5 h-5 rounded-full bg-blue-900 text-amber-300 inline-flex items-center justify-center text-[11px] font-black">i</span>
+  <style>
+    #btnAcercaDeFlotante {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9990;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+    }
+    #btnAcercaDeFlotante:hover {
+      background: #f8fafc;
+    }
+    #modalAcercaDeSistema {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+    }
+    #modalAcercaDeSistema.abierto {
+      display: flex;
+    }
+    @media print {
+      #btnAcercaDeFlotante,
+      #modalAcercaDeSistema {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <button type="button" id="btnAcercaDeFlotante" onclick="abrirModalAcercaDe()" title="Acerca del Sistema / Créditos de Autoría">
+    <span style="width:20px;height:20px;border-radius:9999px;background:#1e3a8a;color:#fcd34d;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;">i</span>
     <span>Acerca de / Autor</span>
   </button>
 
-  <div id="modalAcercaDeSistema" onclick="if(event.target===this) cerrarModalAcercaDe()" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-[fadeIn_0.15s_ease-out]">
-      <div class="flex items-center justify-between px-4 py-3 border-b bg-slate-50">
-        <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700">
-          <span class="w-5 h-5 rounded-full bg-blue-900 text-white inline-flex items-center justify-center text-[11px]">i</span>
+  <div id="modalAcercaDeSistema" onclick="if(event.target===this) cerrarModalAcercaDe()" aria-hidden="true">
+    <div style="background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;width:100%;max-width:448px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#334155;">
+          <span style="width:20px;height:20px;border-radius:9999px;background:#1e3a8a;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;">i</span>
           <span>Acerca del Sistema / Créditos de Autoría</span>
         </div>
-        <button type="button" onclick="cerrarModalAcercaDe()" class="text-slate-400 hover:text-slate-700 font-black text-sm px-1.5">✕</button>
+        <button type="button" onclick="cerrarModalAcercaDe()" style="background:none;border:none;color:#64748b;font-weight:900;font-size:14px;cursor:pointer;padding:2px 6px;">✕</button>
       </div>
 
-      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white text-center px-5 py-4">
-        <div class="text-xs font-black tracking-wider uppercase">SISTEMA INTEGRAL DE GESTIÓN ESCOLAR — EST 118</div>
-        <div class="text-[11px] text-blue-200 mt-0.5">Linares, N.L.</div>
+      <div style="background:linear-gradient(90deg,#0f172a 0%,#172554 50%,#0f172a 100%);color:#ffffff;text-align:center;padding:16px 20px;">
+        <div style="font-size:12px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;">SISTEMA INTEGRAL DE GESTIÓN ESCOLAR — EST 118</div>
+        <div id="lblModalAutorCiclo" style="font-size:11px;color:#bfdbfe;margin-top:2px;">Linares, N.L.</div>
       </div>
 
-      <div class="p-5">
-        <div class="border border-slate-200 rounded-2xl p-5 text-center space-y-2.5 bg-slate-50/40 shadow-2xs">
-          <div class="w-14 h-14 mx-auto rounded-full bg-slate-900 border-2 border-amber-400 shadow-md flex items-center justify-center">
-            <span class="text-amber-300 font-serif font-black text-base tracking-wider">JAAC</span>
+      <div style="padding:20px;">
+        <div style="border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-align:center;background:#f8fafc;">
+          <div style="width:56px;height:56px;margin:0 auto 10px auto;border-radius:9999px;background:#0f172a;border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.15);">
+            <span style="color:#fcd34d;font-family:Georgia,serif;font-weight:900;font-size:16px;letter-spacing:0.06em;">JAAC</span>
           </div>
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 pt-1">AUTORÍA Y DESARROLLO DE SOFTWARE</div>
-          <div class="text-sm font-black text-slate-900">Dr. José Arturo Alonso Cavazos</div>
-          <div class="text-[11px] font-semibold text-blue-900">Ingeniería de Software y Tecnología Educativa</div>
-          <p class="text-[11px] text-slate-600 leading-relaxed pt-1">
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;">AUTORÍA Y DESARROLLO DE SOFTWARE</div>
+          <div style="font-size:14px;font-weight:900;color:#0f172a;margin-top:4px;">Dr. José Arturo Alonso Cavazos</div>
+          <div style="font-size:11px;font-weight:700;color:#1e3a8a;margin-top:2px;">Ingeniería de Software y Tecnología Educativa</div>
+          <p style="font-size:11px;color:#475569;line-height:1.5;margin:10px 0 6px 0;">
             Desarrollo de plataforma integral para la gestión académica, asistencia, incidencias, trabajo social y planeaciones pedagógicas.
           </p>
-          <div class="text-[11px] font-bold text-slate-700 text-center pt-1">
+          <div style="font-size:11px;font-weight:700;color:#334155;text-align:center;">
             EST 118 Linares, Nuevo León
           </div>
         </div>
 
-        <div class="text-center text-[10px] text-slate-400 font-medium mt-4">
+        <div style="text-align:center;font-size:10px;color:#94a3b8;font-weight:600;margin-top:16px;">
           Versión 1.0 · Todos los derechos reservados · Desarrollado en México
         </div>
 
-        <div class="mt-4 flex justify-center">
-          <button type="button" onclick="cerrarModalAcercaDe()" class="px-6 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">Cerrar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white text-center px-5 py-4">
-        <div class="text-xs font-black tracking-wider uppercase">SISTEMA INTEGRAL DE GESTIÓN ESCOLAR — EST 118</div>
-<div id="lblModalAutorCiclo" class="text-[11px] text-blue-200 mt-0.5">Linares, N.L.</div>      </div>
-
-      <div class="p-5">
-        <div class="border border-slate-200 rounded-2xl p-5 text-center space-y-2.5 bg-slate-50/40 shadow-2xs">
-          <div class="w-14 h-14 mx-auto rounded-full bg-slate-900 border-2 border-amber-400 shadow-md flex items-center justify-center">
-            <span class="text-amber-300 font-serif font-black text-base tracking-wider">JAAC</span>
-          </div>
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 pt-1">AUTORÍA Y DESARROLLO DE SOFTWARE</div>
-          <div class="text-sm font-black text-slate-900">Dr. José Arturo Alonso Cavazos</div>
-          <div class="text-[11px] font-semibold text-blue-900">Ingeniería de Software y Tecnología Educativa</div>
-          <p class="text-[11px] text-slate-600 leading-relaxed pt-1">
-            Desarrollo de plataforma integral para la gestión académica, asistencia, incidencias, trabajo social y planeaciones pedagógicas. EST 118 Linares, N.L.
-          </p>
-        </div>
-
-        <<div class="text-center text-[10px] text-slate-400 font-medium mt-4">
-          Versión 1.0 · Todos los derechos reservados · Desarrollado en México
-        </div>
-
-        <div class="mt-4 flex justify-center">
-          <button type="button" onclick="cerrarModalAcercaDe()" class="px-6 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">Cerrar</button>
+        <div style="margin-top:14px;display:flex;justify-content:center;">
+          <button type="button" onclick="cerrarModalAcercaDe()" style="padding:6px 24px;border-radius:12px;background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">Cerrar</button>
         </div>
       </div>
     </div>
@@ -272,26 +287,20 @@
   <script>
     function abrirModalAcercaDe() {
       const modal = document.getElementById('modalAcercaDeSistema');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    }
-
-    function abrirModalAcercaDe() {
-      const modal = document.getElementById('modalAcercaDeSistema');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('abierto');
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden', 'false');
     }
 
     function cerrarModalAcercaDe() {
       const modal = document.getElementById('modalAcercaDeSistema');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      if (!modal) return;
+      modal.classList.remove('abierto');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
     }
 
     const CLAVES_PESADAS_NO_LOCAL = new Set([
