@@ -303,10 +303,7 @@
       modal.setAttribute('aria-hidden', 'true');
     }
 
-    const CLAVES_PESADAS_NO_LOCAL = new Set([
-      'EST118_dbPlaneaciones',
-      'EST118_dbDocumentosInstitucionales'
-    ]);
+    const CLAVES_PESADAS_NO_LOCAL = new Set([]);
 
     function actualizarIndicadorNube(texto, tipo = 'ok') {
       const el = document.getElementById('badgeEstadoNube');
@@ -1125,17 +1122,34 @@
       }
     }
 
+    window._est118SesionId = window._est118SesionId || ('SES-' + Date.now().toString(36).toUpperCase().slice(-5));
+
     function registrarActividadAuditoria(accion, detalles) {
       try {
-        const fechaHora = new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' });
+        const ahora = new Date();
+        const fechaHora = ahora.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'medium' });
         const usuarioKey = currentUser?.user || 'sistema';
-        const nombreBase = currentUser?.name || 'Sistema';
+        const nombreBase = currentUser?.name || currentUser?.nombre || 'Sistema';
         const rolTxt = currentUser?.role ? ` [${currentUser.role}]` : '';
         const usuarioNombre = (currentUser && !nombreBase.includes(rolTxt) && currentUser.role) ? `${nombreBase}${rolTxt}` : nombreBase;
-        dbHistorialAuditoria.unshift({ id: Date.now() + Math.random(), fechaHora, usuarioKey, usuarioNombre, accion: String(accion || 'Actividad').trim(), detalles: String(detalles || '').trim() });
-        if (dbHistorialAuditoria.length > 1000) dbHistorialAuditoria = dbHistorialAuditoria.slice(0, 1000);
+
+        const registro = {
+          id: Date.now() + Math.random(),
+          sesionId: window._est118SesionId,
+          fechaISO: ahora.toISOString(),
+          fechaHora,
+          usuarioKey,
+          usuarioNombre,
+          accion: String(accion || 'Actividad').trim(),
+          detalles: `[${window._est118SesionId}] ${String(detalles || '').trim()}`
+        };
+
+        if (!Array.isArray(dbHistorialAuditoria)) dbHistorialAuditoria = [];
+        dbHistorialAuditoria.unshift(registro);
+        if (dbHistorialAuditoria.length > 3000) dbHistorialAuditoria = dbHistorialAuditoria.slice(0, 3000);
+
         safeSet('EST118_dbHistorialAuditoria', dbHistorialAuditoria);
-        programarSyncModulo('auditoria', { EST118_dbHistorialAuditoria: dbHistorialAuditoria }, 600);
+        programarSyncModulo('auditoria', { EST118_dbHistorialAuditoria: dbHistorialAuditoria }, 400);
       } catch (e) {}
     }
 
@@ -7543,17 +7557,15 @@
     }
 
     function _construirHTMLVisorArchivoNube(titulo, nombreArchivo, docObj, onDescargarCall) {
-      const nombreLower = String(nombreArchivo || '').toLowerCase();
-      const esWord = /\.(doc|docx)$/i.test(nombreLower);
-      const urlDirectaDrive = docObj?.driveUrl || (docObj?.driveId ? `https://drive.google.com/file/d/${docObj.driveId}/view` : '');
-      const urlDescarga = docObj?.driveDownloadUrl || (docObj?.driveId ? `https://drive.google.com/uc?export=download&id=${docObj.driveId}` : '') || urlDirectaDrive;
-      const previewDrive = docObj?.drivePreviewUrl || (docObj?.driveId ? `https://drive.google.com/file/d/${docObj.driveId}/preview` : '');
-
-      const gviewUrl = urlDirectaDrive
-        ? `https://docs.google.com/gview?url=${encodeURIComponent(urlDirectaDrive)}&embedded=true`
+      const driveId = docObj?.driveId || '';
+      const previewDrive = docObj?.drivePreviewUrl || (driveId ? `https://drive.google.com/file/d/${driveId}/preview` : '');
+      const urlDirectaDrive = docObj?.driveUrl || (driveId ? `https://drive.google.com/file/d/${driveId}/view` : '');
+      const urlDescarga = docObj?.driveDownloadUrl || (driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : '');
+      const gviewUrl = urlDescarga
+        ? `https://docs.google.com/gview?url=${encodeURIComponent(urlDescarga)}&embedded=true`
         : '';
 
-      const iframeSrc = esWord && gviewUrl ? gviewUrl : (previewDrive || gviewUrl || urlDirectaDrive || '');
+      const iframeSrc = previewDrive || gviewUrl || urlDirectaDrive || '';
 
       if (!iframeSrc) {
         return `
@@ -7569,9 +7581,9 @@
         <div class="w-full h-[70vh] flex flex-col gap-2">
           <iframe id="iframeVisorNube" src="${_escAttrBase(iframeSrc)}" class="w-full flex-1 rounded-xl bg-white border" allow="autoplay"></iframe>
           <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-gray-600">
-            ${esWord && previewDrive ? `<button type="button" onclick="document.getElementById('iframeVisorNube').src='${_escAttrBase(previewDrive)}'" class="text-blue-700 font-bold underline">Probar visor de Google Drive</button>` : ''}
-            ${esWord && gviewUrl ? `<button type="button" onclick="document.getElementById('iframeVisorNube').src='${_escAttrBase(gviewUrl)}'" class="text-indigo-700 font-bold underline">Probar Google Docs Viewer</button>` : ''}
-            <a href="${_escAttrBase(urlDirectaDrive || iframeSrc)}" target="_blank" rel="noopener noreferrer" class="text-red-800 font-bold underline">Abrir directamente en Google Drive ↗</a>
+            ${previewDrive ? `<button type="button" onclick="document.getElementById('iframeVisorNube').src='${_escAttrBase(previewDrive)}'" class="text-blue-700 font-bold underline">Visor Google Drive</button>` : ''}
+            ${gviewUrl ? `<button type="button" onclick="document.getElementById('iframeVisorNube').src='${_escAttrBase(gviewUrl)}'" class="text-indigo-700 font-bold underline">Visor alterno (Word/Office)</button>` : ''}
+            <a href="${_escAttrBase(urlDirectaDrive || iframeSrc)}" target="_blank" rel="noopener noreferrer" class="text-red-800 font-bold underline">Abrir en Google Drive ↗</a>
           </div>
         </div>
       `;
@@ -7713,7 +7725,9 @@
           };
 
           dbDocumentosInstitucionales.unshift(nuevoDoc);
+          safeSet('EST118_dbDocumentosInstitucionales', dbDocumentosInstitucionales);
           guardarModuloLocalYNube('documentos_institucionales');
+          if (typeof guardarTodoEnNube === 'function') guardarTodoEnNube();
           registrarActividadAuditoria('Publicó Documento Institucional', `Subió "${nombre}" (${nuevoDoc.archivoNombre}) a Google Drive.`);
 
           document.getElementById('docInstNombre').value = '';
@@ -7776,7 +7790,9 @@
       if (!confirm(`¿Eliminar "${doc.nombre}" del repositorio?`)) return;
       if (doc.driveId) eliminarArchivoEnDrive(doc.driveId);
       dbDocumentosInstitucionales = dbDocumentosInstitucionales.filter(d => d.id !== id);
+      safeSet('EST118_dbDocumentosInstitucionales', dbDocumentosInstitucionales);
       guardarModuloLocalYNube('documentos_institucionales');
+      if (typeof guardarTodoEnNube === 'function') guardarTodoEnNube();
       registrarActividadAuditoria('Eliminó Documento Institucional', `Eliminó "${doc.nombre}".`);
       renderizarDocumentosDirectivo();
       renderizarDocumentosDocente();
@@ -12963,6 +12979,177 @@
       window.print();
       setTimeout(limpiar, 1500);
     }
+    // =========================================================================
+    // AUDITORÍA GLOBAL FORENSE (REGISTRA ABSOLUTAMENTE TODA ACCIÓN EN SESIÓN)
+    // =========================================================================
+    (function instalarAuditorGlobalEST118() {
+      if (window._auditorGlobalInstalado) return;
+      window._auditorGlobalInstalado = true;
+
+      let _snapshotCalif = null;
+      const _clonarSeguro = (obj) => {
+        try { return JSON.parse(JSON.stringify(obj || {})); } catch (e) { return {}; }
+      };
+
+      // Toma foto inicial de calificaciones para detectar cambios o borrados
+      setTimeout(() => {
+        if (typeof dbCalificaciones === 'object' && dbCalificaciones) {
+          _snapshotCalif = _clonarSeguro(dbCalificaciones);
+        }
+      }, 2500);
+
+      function _resumirCambiosCalificaciones() {
+        try {
+          if (typeof dbCalificaciones !== 'object' || !dbCalificaciones) return '';
+          if (!_snapshotCalif) {
+            _snapshotCalif = _clonarSeguro(dbCalificaciones);
+            return 'Sincronización de calificaciones.';
+          }
+          const actual = _clonarSeguro(dbCalificaciones);
+          const aplanar = (o, pref = '', out = {}) => {
+            if (!o || typeof o !== 'object') return out;
+            Object.keys(o).forEach(k => {
+              const ruta = pref ? `${pref} > ${k}` : k;
+              const v = o[k];
+              if (v !== null && typeof v === 'object' && !Array.isArray(v)) aplanar(v, ruta, out);
+              else out[ruta] = (v === null || v === undefined) ? '' : String(v).trim();
+            });
+            return out;
+          };
+
+          const antesMap = aplanar(_snapshotCalif);
+          const ahoraMap = aplanar(actual);
+          const todasClaves = new Set([...Object.keys(antesMap), ...Object.keys(ahoraMap)]);
+          let nuevas = 0, modificadas = 0, borradas = 0;
+          const ejemplos = [];
+
+          todasClaves.forEach(k => {
+            const vAntes = antesMap[k] || '';
+            const vAhora = ahoraMap[k] || '';
+            if (vAntes === vAhora) return;
+            if (!vAntes && vAhora) {
+              nuevas++;
+              if (ejemplos.length < 6) ejemplos.push(`${k}: "" → "${vAhora}"`);
+            } else if (vAntes && !vAhora) {
+              borradas++;
+              if (ejemplos.length < 6) ejemplos.push(`⚠️ BORRADA ${k}: "${vAntes}" → ""`);
+            } else {
+              modificadas++;
+              if (ejemplos.length < 6) ejemplos.push(`${k}: "${vAntes}" → "${vAhora}"`);
+            }
+          });
+
+          _snapshotCalif = actual;
+          if (!nuevas && !modificadas && !borradas) return 'Guardó sin cambios numéricos detectados.';
+          return `Nuevas: ${nuevas} | Modificadas: ${modificadas} | Borradas: ${borradas}` +
+            (ejemplos.length ? ` · Detalle: ${ejemplos.join('; ')}` : '');
+        } catch (e) {
+          return 'Guardado de calificaciones.';
+        }
+      }
+
+      function _envolver(nombreFn, tituloAccion, fnDetalle) {
+        const orig = window[nombreFn];
+        if (typeof orig !== 'function' || orig._auditWrapped) return;
+        const wrapped = function (...args) {
+          let detalle = '';
+          try { detalle = typeof fnDetalle === 'function' ? fnDetalle(args) : (fnDetalle || ''); } catch (e) {}
+          const res = orig.apply(this, args);
+          try {
+            if (detalle !== null) registrarActividadAuditoria(tituloAccion, detalle || `Ejecutó ${nombreFn}`);
+          } catch (e) {}
+          return res;
+        };
+        wrapped._auditWrapped = true;
+        window[nombreFn] = wrapped;
+      }
+
+      // 1. Asistencia de Alumnos (Prefectura)
+      _envolver('guardarAsistenciaPrefecturaMes', 'Guardó Asistencia de Alumnos', () => {
+        const g = document.getElementById('prefGrupoActivoSel')?.value || '-';
+        const m = document.getElementById('prefSelMesAsistencia')?.selectedOptions?.[0]?.text || '-';
+        return `Grupo: ${g} · Mes: ${m} · Ciclo: ${cicloActivo}`;
+      });
+
+      // 2. Reportes de Conducta (Prefectura y Docentes)
+      _envolver('guardarReporteAlumnoPrefecto', 'Registró Reporte de Conducta (Prefectura)', () => {
+        const alu = document.getElementById('repAlmNombre')?.value || 'Grupo completo';
+        const g = document.getElementById('repAlmGrupo')?.value || document.getElementById('prefRepGrupoActivo')?.value || '-';
+        return `Alumno: ${alu} · Grupo: ${g}`;
+      });
+      _envolver('guardarReporteDesdeDocente', 'Registró Reporte de Conducta (Docente)', () => {
+        const alu = document.getElementById('docRepNombre')?.value || '-';
+        const g = document.getElementById('docRepSelGrupo')?.value || '-';
+        const asig = document.getElementById('docRepSelAsignatura')?.value || '-';
+        return `Alumno: ${alu} · Grupo: ${g} · Asignatura: ${asig}`;
+      });
+      _envolver('eliminarReporteDesdeTS', 'Eliminó Reporte de Conducta', (a) => `ID Reporte: ${a[0] || '-'}`);
+      _envolver('alternarAtendidoTS', 'Cambió Estado de Reporte (TS)', (a) => `ID Reporte: ${a[0] || '-'}`);
+      _envolver('accionReporteExpTS', 'Acción en Expediente de Reporte (TS)', (a) => {
+        if (a[0] === 'ver') return null;
+        return `Acción: ${a[0]} · ID: ${decodeURIComponent(a[1] || '')}`;
+      });
+
+      // 3. Incidencias y Alertas
+      _envolver('guardarIncidencia', 'Registró Incidencia de Alumno', () => {
+        const alu = document.getElementById('selIncAlumno')?.selectedOptions?.[0]?.text || '-';
+        const g = document.getElementById('selIncGrupo')?.value || '-';
+        const m = document.getElementById('selIncMateria')?.value || '-';
+        const mot = (document.getElementById('txtIncMotivo')?.value || '').slice(0, 80);
+        return `Alumno: ${alu} · Grupo: ${g} · Materia: ${m} · Motivo: ${mot}`;
+      });
+      _envolver('cambiarEstatusIncApp', 'Cambió Estatus de Incidencia', (a) => `Alumno ID: ${a[0]} · Incidencia: ${a[1]} → ${a[2]}`);
+      _envolver('eliminarIncApp', 'Eliminó Incidencia de Alumno', (a) => `Alumno ID: ${a[0]} · Incidencia: ${a[1]}`);
+
+      // 4. Asistencia del Personal
+      _envolver('agregarOActualizarIncidenciaPersonalDiaria', 'Registró/Editó Asistencia de Personal', () => {
+        const p = document.getElementById('prefDocPersonalSelect')?.selectedOptions?.[0]?.text || '-';
+        const t = document.getElementById('prefDocTipoIncidencia')?.value || '-';
+        const f = document.getElementById('prefDocFechaInput')?.value || '-';
+        return `Personal: ${p} · Tipo: ${t} · Fecha: ${f}`;
+      });
+      _envolver('eliminarIncidenciaPersonal', 'Eliminó Incidencia de Personal', (a) => `ID Registro: ${a[0] || '-'}`);
+
+      // 5. Trabajo Social (Fichas, Cartas, Citatorios, Canalización)
+      _envolver('guardarFichaAlumnoTS', 'Guardó Ficha del Alumno (TS)', () => {
+        const nom = document.getElementById('fichaNombreAlumno')?.value || '-';
+        const g = document.getElementById('fichaGradoGrupo')?.value || '-';
+        return `Alumno: ${nom} · Grupo: ${g}`;
+      });
+      _envolver('accionDocExpedienteTS', 'Acción en Documento TS', (a) => {
+        if (a[0] === 'ver') return null;
+        return `Acción: ${a[0]} · Tipo: ${a[1]} · ID: ${decodeURIComponent(a[2] || '')}`;
+      });
+      _envolver('imprimirFichaCanalizacionTS', 'Imprimió Ficha de Canalización (Anexo 3)', () => {
+        const nom = [document.getElementById('anexo3AluNombres')?.value, document.getElementById('anexo3AluPaterno')?.value].filter(Boolean).join(' ') || '-';
+        return `Alumno: ${nom}`;
+      });
+
+      // 6. Red de seguridad universal: CUALQUIER guardado a la nube en cualquier módulo
+      // (cubre calificaciones, fichas descriptivas, padrón de alumnos, contraseñas, configuración, etc.)
+      if (typeof window.guardarModuloLocalYNube === 'function' && !window.guardarModuloLocalYNube._auditWrapped) {
+        const origGuardarMod = window.guardarModuloLocalYNube;
+        const wrappedMod = function (modulo, datosOverride = null) {
+          const res = origGuardarMod.apply(this, arguments);
+          try {
+            const modStr = String(modulo || '').trim();
+            if (modStr && modStr !== 'auditoria') {
+              if (modStr.toLowerCase().includes('calif')) {
+                registrarActividadAuditoria('Guardó Calificaciones', _resumirCambiosCalificaciones());
+              } else {
+                const modulosYaDetallados = new Set(['asistencia_alumnos', 'reportes_conducta', 'incidencias_asistencia', 'fichas_alumnos']);
+                if (!modulosYaDetallados.has(modStr)) {
+                  registrarActividadAuditoria(`Actualizó Módulo: ${modStr}`, `Guardado y sincronizado en ciclo ${cicloActivo}.`);
+                }
+              }
+            }
+          } catch (e) {}
+          return res;
+        };
+        wrappedMod._auditWrapped = true;
+        window.guardarModuloLocalYNube = wrappedMod;
+      }
+    })();
   </script>
   <div id="areaImpresionReporteIncidencias" style="display: none;"></div>
 </body>
