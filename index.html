@@ -4774,6 +4774,7 @@
             <button type="button" onclick="switchConfigSubTab('subConfigAuditoria')" id="btnSubConfigAuditoria" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">📋 Bitácora e Historial</button>
             <button type="button" onclick="switchConfigSubTab('subConfigRespaldos')" id="btnSubConfigRespaldos" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">Respaldo</button>
             <button type="button" onclick="switchConfigSubTab('subConfigPromocionFichas')" id="btnSubConfigPromocionFichas" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">🔁 Promoción y Backup</button>
+            <button type="button" onclick="switchConfigSubTab('subConfigLimpiezaDatos')" id="btnSubConfigLimpiezaDatos" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-gray-200 text-gray-700">🧹 Limpieza de Datos</button>
           </div>
 
           <div id="subConfigCicloEstructura" class="space-y-6 text-xs">
@@ -5274,6 +5275,80 @@
               <p class="text-gray-400 text-center py-3">Haz clic en "Rastrear Coincidencias y Homónimos" para revisar qué fichas pasarán al ciclo destino.</p>
             </div>
           </div>
+
+          <div id="subConfigLimpiezaDatos" class="bg-red-50/60 p-5 rounded-xl border border-red-200 space-y-4 hidden text-xs max-w-3xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-200 pb-3">
+              <div>
+                <h4 class="font-extrabold uppercase text-red-900 text-sm">🧹 Limpieza Selectiva de Datos — Ciclo ${_escBase(cicloSel)}</h4>
+                <p class="text-[11px] text-red-800/80">Elimina únicamente los datos de los apartados que selecciones para el ciclo activo (<b>${_escBase(cicloSel)}</b>). No afecta alumnos, credenciales, logos, grupos ni otros ciclos.</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="toggleTodasCasillasLimpieza(true)" class="px-2.5 py-1 rounded-lg bg-white border text-gray-700 font-bold hover:bg-gray-100">Marcar todo</button>
+                <button type="button" onclick="toggleTodasCasillasLimpieza(false)" class="px-2.5 py-1 rounded-lg bg-white border text-gray-700 font-bold hover:bg-gray-100">Desmarcar</button>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-red-100 grid sm:grid-cols-2 gap-2.5">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="calificaciones">
+                <div><div class="font-bold text-gray-900">📊 Calificaciones</div><div class="text-[11px] text-gray-500">Registros de calificaciones del ciclo ${_escBase(cicloSel)}.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="fichas_descriptivas">
+                <div><div class="font-bold text-gray-900">📝 Fichas Descriptivas</div><div class="text-[11px] text-gray-500">Observaciones y fichas descriptivas docentes del ciclo.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="asistencia_alumnos">
+                <div><div class="font-bold text-gray-900">📅 Asistencia de Alumnos</div><div class="text-[11px] text-gray-500">Listas mensuales de asistencia de Prefectura del ciclo.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="reportes_conducta">
+                <div><div class="font-bold text-gray-900">🚨 Reportes de Conducta</div><div class="text-[11px] text-gray-500">Reportes levantados por Prefectura y Docentes.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="incidencias">
+                <div><div class="font-bold text-gray-900">⚠️ Incidencias y Alertas</div><div class="text-[11px] text-gray-500">Módulo de gestión de incidencias y alertas del ciclo.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="inasistencias_docentes">
+                <div><div class="font-bold text-gray-900">👩‍🏫 Asistencia del Personal</div><div class="text-[11px] text-gray-500">Inasistencias y retardos del personal registrados.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="trabajo_social">
+                <div><div class="font-bold text-gray-900">💛 Trabajo Social</div><div class="text-[11px] text-gray-500">Fichas del alumno, cartas compromiso, citatorios y seguimiento del ciclo.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="planeaciones">
+                <div><div class="font-bold text-gray-900">📚 Planeaciones Docentes</div><div class="text-[11px] text-gray-500">Registros de planeaciones del ciclo ${_escBase(cicloSel)}.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="documentos">
+                <div><div class="font-bold text-gray-900">📁 Documentos Institucionales</div><div class="text-[11px] text-gray-500">Listado de documentos cargados en el ciclo ${_escBase(cicloSel)}.</div></div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="auditoria">
+                <div><div class="font-bold text-gray-900">📋 Bitácora e Historial</div><div class="text-[11px] text-gray-500">Vacía el historial de actividades de prueba.</div></div>
+              </label>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-red-200 space-y-3">
+              <div class="font-extrabold text-red-900 uppercase text-[11px]">🔐 Confirmación de Seguridad (Solo Directivo / Director)</div>
+              <p class="text-[11px] text-gray-600">Ingresa tu contraseña de inicio de sesión (o la del Director) para autorizar el borrado definitivo en local y en la nube:</p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="password" id="txtPassConfirmarLimpieza" name="pass_limpieza_est118" value="" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Contraseña de Directivo o Director..." class="flex-1 p-2.5 border rounded-xl bg-gray-50 font-bold text-center">
+                <button type="button" onclick="ejecutarLimpiezaSelectivaCiclo()" class="px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-extrabold rounded-xl shadow">🗑️ Eliminar Datos Seleccionados</button>
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -5321,7 +5396,8 @@
         'subConfigCredenciales',
         'subConfigAuditoria',
         'subConfigRespaldos',
-        'subConfigPromocionFichas'
+        'subConfigPromocionFichas',
+        'subConfigLimpiezaDatos'
       ];
       ids.forEach(s => document.getElementById(s)?.classList.add('hidden'));
 
@@ -5338,6 +5414,10 @@
         if (subId === 'subConfigCredenciales') renderizarListaUsuariosConfig();
         if (subId === 'subConfigAuditoria') renderizarTablaHistorialAuditoria();
         if (subId === 'subConfigPromocionFichas') renderizarPanelPromocionFichasConfig();
+        if (subId === 'subConfigLimpiezaDatos') {
+          const inpPass = document.getElementById('txtPassConfirmarLimpieza');
+          if (inpPass) inpPass.value = '';
+        }
       }
 
       ids.forEach(s => {
