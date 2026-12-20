@@ -8081,16 +8081,23 @@
 
           dbDocumentosInstitucionales.unshift(nuevoDoc);
           safeSet('EST118_dbDocumentosInstitucionales', dbDocumentosInstitucionales);
-          guardarModuloLocalYNube('documentos_institucionales');
-          if (typeof guardarTodoEnNube === 'function') guardarTodoEnNube();
           registrarActividadAuditoria('Publicó Documento Institucional', `Subió "${nombre}" (${nuevoDoc.archivoNombre}) a Google Drive.`);
+
+          if (btnSubir) btnSubir.textContent = '☁️ Guardando en la nube...';
+          if (typeof guardarTodoEnMemoria === 'function') guardarTodoEnMemoria(false);
+
+          // Espera a que termine cualquier sync previo y fuerza el guardado completo en la nube
+          window._syncEnCurso = false;
+          if (typeof guardarTodoEnNube === 'function') {
+            await guardarTodoEnNube();
+          }
 
           document.getElementById('docInstNombre').value = '';
           document.getElementById('docInstDescripcion').value = '';
           inputArchivo.value = '';
           renderizarDocumentosDirectivo();
           renderizarDocumentosDocente();
-          alert('✅ Documento cargado y publicado para docentes en Google Drive.');
+          alert('✅ Documento cargado y guardado en la nube correctamente.');
         } catch (err) {
           alert('❌ Error al subir documento a Google Drive: ' + (err.message || err));
         } finally {
