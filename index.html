@@ -5276,7 +5276,7 @@
             </div>
           </div>
 
-          <div id="subConfigLimpiezaDatos" class="bg-red-50/60 p-5 rounded-xl border border-red-200 space-y-4 hidden text-xs max-w-3xl">
+          <div id="subConfigLimpiezaDatos" class="bg-red-50/60 p-5 rounded-xl border border-red-200 space-y-4 hidden text-xs max-w-4xl">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-red-200 pb-3">
               <div>
                 <h4 class="font-extrabold uppercase text-red-900 text-sm">🧹 Limpieza Selectiva de Datos — Ciclo ${_escBase(cicloSel)}</h4>
@@ -5288,56 +5288,94 @@
               </div>
             </div>
 
-            <div class="bg-white p-4 rounded-xl border border-red-100 grid sm:grid-cols-2 gap-2.5">
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="calificaciones">
-                <div><div class="font-bold text-gray-900">📊 Calificaciones</div><div class="text-[11px] text-gray-500">Registros de calificaciones del ciclo ${_escBase(cicloSel)}.</div></div>
-              </label>
+            <div class="bg-white p-4 rounded-xl border border-amber-200 space-y-2.5">
+              <div class="font-extrabold text-amber-900 uppercase text-[11px] border-b border-amber-100 pb-1">💛 Trabajo Social (8 apartados individuales)</div>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_reportes">
+                  <div><div class="font-bold text-gray-900">📋 Reportes</div><div class="text-[11px] text-gray-500">Reportes de conducta registrados en el ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="fichas_descriptivas">
-                <div><div class="font-bold text-gray-900">📝 Fichas Descriptivas</div><div class="text-[11px] text-gray-500">Observaciones y fichas descriptivas docentes del ciclo.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_alerta_reportes">
+                  <div><div class="font-bold text-gray-900">🚨 Alerta de reportes</div><div class="text-[11px] text-gray-500">Limpia alertas y seguimiento de alumnos con 3+ reportes.</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="asistencia_alumnos">
-                <div><div class="font-bold text-gray-900">📅 Asistencia de Alumnos</div><div class="text-[11px] text-gray-500">Listas mensuales de asistencia de Prefectura del ciclo.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_alerta_inasistencias">
+                  <div><div class="font-bold text-gray-900">🚨 Alerta inasistencias</div><div class="text-[11px] text-gray-500">Limpia seguimiento de alertas de faltas (para poner el contador en 0, marca también Asistencia de Alumnos).</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="reportes_conducta">
-                <div><div class="font-bold text-gray-900">🚨 Reportes de Conducta</div><div class="text-[11px] text-gray-500">Reportes levantados por Prefectura y Docentes.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_cartas_compromiso">
+                  <div><div class="font-bold text-gray-900">✍️ Carta Compromiso</div><div class="text-[11px] text-gray-500">Cartas compromiso generadas en el ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="incidencias">
-                <div><div class="font-bold text-gray-900">⚠️ Incidencias y Alertas</div><div class="text-[11px] text-gray-500">Módulo de gestión de incidencias y alertas del ciclo.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_citatorios">
+                  <div><div class="font-bold text-gray-900">📨 Citatorio</div><div class="text-[11px] text-gray-500">Citatorios registrados en el ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="inasistencias_docentes">
-                <div><div class="font-bold text-gray-900">👩‍🏫 Asistencia del Personal</div><div class="text-[11px] text-gray-500">Inasistencias y retardos del personal registrados.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_ficha_canalizacion">
+                  <div><div class="font-bold text-gray-900">🏥 Ficha de Canalización</div><div class="text-[11px] text-gray-500">Registros y borradores de canalización (Anexo 3) del ciclo.</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="trabajo_social">
-                <div><div class="font-bold text-gray-900">💛 Trabajo Social</div><div class="text-[11px] text-gray-500">Fichas del alumno, cartas compromiso, citatorios y seguimiento del ciclo.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_expedientes">
+                  <div><div class="font-bold text-gray-900">📁 Expedientes</div><div class="text-[11px] text-gray-500">Limpia expedientes completos (reportes, cartas, citatorios y canalizaciones del ciclo).</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="planeaciones">
-                <div><div class="font-bold text-gray-900">📚 Planeaciones Docentes</div><div class="text-[11px] text-gray-500">Registros de planeaciones del ciclo ${_escBase(cicloSel)}.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-amber-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="ts_ficha_alumno">
+                  <div><div class="font-bold text-gray-900">📄 Ficha del Alumno</div><div class="text-[11px] text-gray-500">Fichas biopsicosociales/personales del ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
+              </div>
+            </div>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="documentos">
-                <div><div class="font-bold text-gray-900">📁 Documentos Institucionales</div><div class="text-[11px] text-gray-500">Listado de documentos cargados en el ciclo ${_escBase(cicloSel)}.</div></div>
-              </label>
+            <div class="bg-white p-4 rounded-xl border border-red-100 space-y-2.5">
+              <div class="font-extrabold text-red-900 uppercase text-[11px] border-b border-red-100 pb-1">🏫 Otros Módulos de la Plataforma</div>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="calificaciones">
+                  <div><div class="font-bold text-gray-900">📊 Calificaciones</div><div class="text-[11px] text-gray-500">Registros de calificaciones del ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
-                <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="auditoria">
-                <div><div class="font-bold text-gray-900">📋 Bitácora e Historial</div><div class="text-[11px] text-gray-500">Vacía el historial de actividades de prueba.</div></div>
-              </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="fichas_descriptivas">
+                  <div><div class="font-bold text-gray-900">📝 Fichas Descriptivas</div><div class="text-[11px] text-gray-500">Observaciones y fichas descriptivas docentes del ciclo.</div></div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="asistencia_alumnos">
+                  <div><div class="font-bold text-gray-900">📅 Asistencia de Alumnos</div><div class="text-[11px] text-gray-500">Listas mensuales de asistencia de Prefectura del ciclo.</div></div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="incidencias">
+                  <div><div class="font-bold text-gray-900">⚠️ Incidencias y Alertas</div><div class="text-[11px] text-gray-500">Módulo de gestión de incidencias y alertas del ciclo.</div></div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="inasistencias_docentes">
+                  <div><div class="font-bold text-gray-900">👩‍🏫 Asistencia del Personal</div><div class="text-[11px] text-gray-500">Inasistencias y retardos del personal registrados.</div></div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="planeaciones">
+                  <div><div class="font-bold text-gray-900">📚 Planeaciones Docentes</div><div class="text-[11px] text-gray-500">Registros de planeaciones del ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="documentos">
+                  <div><div class="font-bold text-gray-900">📁 Documentos Institucionales</div><div class="text-[11px] text-gray-500">Listado de documentos cargados en el ciclo ${_escBase(cicloSel)}.</div></div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border hover:bg-red-50/40 cursor-pointer">
+                  <input type="checkbox" class="chk-limpieza-modulo mt-0.5 rounded text-red-800" value="auditoria">
+                  <div><div class="font-bold text-gray-900">📋 Bitácora e Historial</div><div class="text-[11px] text-gray-500">Vacía el historial de actividades de prueba.</div></div>
+                </label>
+              </div>
             </div>
 
             <div class="bg-white p-4 rounded-xl border border-red-200 space-y-3">
@@ -5473,13 +5511,19 @@
 
       const ciclo = String(cicloActivo || '').trim();
       const etiquetas = {
+        ts_reportes: 'TS: Reportes',
+        ts_alerta_reportes: 'TS: Alerta de reportes',
+        ts_alerta_inasistencias: 'TS: Alerta inasistencias',
+        ts_cartas_compromiso: 'TS: Carta Compromiso',
+        ts_citatorios: 'TS: Citatorio',
+        ts_ficha_canalizacion: 'TS: Ficha de Canalización',
+        ts_expedientes: 'TS: Expedientes',
+        ts_ficha_alumno: 'TS: Ficha del Alumno',
         calificaciones: 'Calificaciones',
         fichas_descriptivas: 'Fichas Descriptivas',
         asistencia_alumnos: 'Asistencia de Alumnos',
-        reportes_conducta: 'Reportes de Conducta',
         incidencias: 'Incidencias y Alertas',
         inasistencias_docentes: 'Asistencia del Personal',
-        trabajo_social: 'Trabajo Social (Fichas, Cartas y Citatorios)',
         planeaciones: 'Planeaciones Docentes',
         documentos: 'Documentos Institucionales',
         auditoria: 'Bitácora e Historial'
@@ -5506,17 +5550,66 @@
         return nuevo;
       };
 
-      if (seleccionados.includes('calificaciones')) {
+      const tiene = (v) => seleccionados.includes(v);
+
+      // --- TRABAJO SOCIAL (8 apartados) ---
+      if (tiene('ts_reportes') || tiene('ts_alerta_reportes') || tiene('ts_expedientes')) {
+        const reps = safeGet('est118_pref_reportes_alumnos_v1', []);
+        const filtrados = Array.isArray(reps) ? reps.filter(r => !perteneceAlCiclo(r)) : [];
+        safeSet('est118_pref_reportes_alumnos_v1', filtrados);
+      }
+
+      if (tiene('ts_alerta_inasistencias')) {
+        const atendidas = safeGet('est118_ts_inasistencias_atendidas_v1', {});
+        safeSet('est118_ts_inasistencias_atendidas_v1', limpiarObjetoPorCiclo(atendidas));
+      }
+
+      if (tiene('ts_cartas_compromiso') || tiene('ts_expedientes')) {
+        const cartas = safeGet('est118_cartas_compromiso_v1', []);
+        safeSet('est118_cartas_compromiso_v1', Array.isArray(cartas) ? cartas.filter(c => !perteneceAlCiclo(c)) : []);
+      }
+
+      if (tiene('ts_citatorios') || tiene('ts_expedientes')) {
+        const citatorios = safeGet('est118_citatorios_v1', []);
+        safeSet('est118_citatorios_v1', Array.isArray(citatorios) ? citatorios.filter(c => !perteneceAlCiclo(c)) : []);
+      }
+
+      if (tiene('ts_ficha_canalizacion') || tiene('ts_expedientes')) {
+        try {
+          Object.keys(localStorage).forEach(k => {
+            const kl = k.toLowerCase();
+            if (kl.includes('canaliz') || kl.includes('anexo3')) {
+              const val = safeGet(k, null);
+              if (Array.isArray(val)) safeSet(k, val.filter(x => !perteneceAlCiclo(x)));
+              else if (val && typeof val === 'object') safeSet(k, limpiarObjetoPorCiclo(val));
+              else localStorage.removeItem(k);
+            }
+          });
+        } catch (e) {}
+      }
+
+      if (tiene('ts_ficha_alumno')) {
+        dbFichasAlumnos = limpiarObjetoPorCiclo(dbFichasAlumnos);
+        safeSet('EST118_dbFichasAlumnos', dbFichasAlumnos);
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.toLowerCase().includes('ficha') && k.includes(ciclo)) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+      }
+
+      // --- OTROS MÓDULOS ---
+      if (tiene('calificaciones')) {
         dbCalificaciones = limpiarObjetoPorCiclo(dbCalificaciones);
         safeSet('EST118_dbCalificaciones', dbCalificaciones);
       }
 
-      if (seleccionados.includes('fichas_descriptivas')) {
+      if (tiene('fichas_descriptivas')) {
         dbFichasDescriptivas = limpiarObjetoPorCiclo(dbFichasDescriptivas);
         safeSet('EST118_dbFichasDescriptivas', dbFichasDescriptivas);
       }
 
-      if (seleccionados.includes('asistencia_alumnos')) {
+      if (tiene('asistencia_alumnos')) {
         dbAsistenciaAlumnos = limpiarObjetoPorCiclo(dbAsistenciaAlumnos);
         safeSet('EST118_dbAsistenciaAlumnos', dbAsistenciaAlumnos);
         try {
@@ -5526,13 +5619,7 @@
         } catch (e) {}
       }
 
-      if (seleccionados.includes('reportes_conducta')) {
-        const reps = safeGet('est118_pref_reportes_alumnos_v1', []);
-        const filtrados = Array.isArray(reps) ? reps.filter(r => !perteneceAlCiclo(r)) : [];
-        safeSet('est118_pref_reportes_alumnos_v1', filtrados);
-      }
-
-      if (seleccionados.includes('incidencias')) {
+      if (tiene('incidencias')) {
         dbIncidencias = Array.isArray(dbIncidencias) ? dbIncidencias.filter(i => !perteneceAlCiclo(i)) : [];
         safeSet('EST118_dbIncidencias', dbIncidencias);
         if (window.dbIncidenciasApp && typeof window.dbIncidenciasApp === 'object') {
@@ -5541,45 +5628,26 @@
         }
       }
 
-      if (seleccionados.includes('inasistencias_docentes')) {
+      if (tiene('inasistencias_docentes')) {
         dbInasistenciasDocentes = Array.isArray(dbInasistenciasDocentes)
           ? dbInasistenciasDocentes.filter(i => !perteneceAlCiclo(i))
           : [];
         safeSet('EST118_dbInasistenciasDocentes', dbInasistenciasDocentes);
       }
 
-      if (seleccionados.includes('trabajo_social')) {
-        dbFichasAlumnos = limpiarObjetoPorCiclo(dbFichasAlumnos);
-        safeSet('EST118_dbFichasAlumnos', dbFichasAlumnos);
-        try {
-          Object.keys(localStorage).forEach(k => {
-            if (k.toLowerCase().includes('ficha') && k.includes(ciclo)) localStorage.removeItem(k);
-          });
-        } catch (e) {}
-
-        const cartas = safeGet('est118_cartas_compromiso_v1', []);
-        safeSet('est118_cartas_compromiso_v1', Array.isArray(cartas) ? cartas.filter(c => !perteneceAlCiclo(c)) : []);
-
-        const citatorios = safeGet('est118_citatorios_v1', []);
-        safeSet('est118_citatorios_v1', Array.isArray(citatorios) ? citatorios.filter(c => !perteneceAlCiclo(c)) : []);
-
-        const atendidas = safeGet('est118_ts_inasistencias_atendidas_v1', {});
-        safeSet('est118_ts_inasistencias_atendidas_v1', limpiarObjetoPorCiclo(atendidas));
-      }
-
-      if (seleccionados.includes('planeaciones')) {
+      if (tiene('planeaciones')) {
         dbPlaneaciones = Array.isArray(dbPlaneaciones) ? dbPlaneaciones.filter(p => !perteneceAlCiclo(p)) : [];
         safeSet('EST118_dbPlaneaciones', dbPlaneaciones);
       }
 
-      if (seleccionados.includes('documentos')) {
+      if (tiene('documentos')) {
         dbDocumentosInstitucionales = Array.isArray(dbDocumentosInstitucionales)
           ? dbDocumentosInstitucionales.filter(d => !perteneceAlCiclo(d))
           : [];
         safeSet('EST118_dbDocumentosInstitucionales', dbDocumentosInstitucionales);
       }
 
-      if (seleccionados.includes('auditoria')) {
+      if (tiene('auditoria')) {
         dbHistorialAuditoria = [];
         safeSet('EST118_dbHistorialAuditoria', []);
       }
