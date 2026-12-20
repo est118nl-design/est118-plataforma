@@ -833,8 +833,9 @@
       if (Array.isArray(estadoObj.EST118_dbPlaneaciones)) {
         dbPlaneaciones = estadoObj.EST118_dbPlaneaciones.map(p => { const c = Object.assign({}, p); delete c.archivoDataUrl; return c; });
       }
-      if (Array.isArray(estadoObj.EST118_dbDocumentosInstitucionales) && (estadoObj.EST118_dbDocumentosInstitucionales.length > 0 || !dbDocumentosInstitucionales.length)) {
+      if (Array.isArray(estadoObj.EST118_dbDocumentosInstitucionales)) {
         dbDocumentosInstitucionales = estadoObj.EST118_dbDocumentosInstitucionales.map(d => { const c = Object.assign({}, d); delete c.archivoDataUrl; return c; });
+        safeSet('EST118_dbDocumentosInstitucionales', dbDocumentosInstitucionales);
       }
       if (estadoObj.logosInstitucionales_v1 && typeof estadoObj.logosInstitucionales_v1 === 'object') {
         logosInstitucionales = Object.assign(
