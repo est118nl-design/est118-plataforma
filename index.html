@@ -2196,6 +2196,15 @@
       }
     }
 
+    function _claveAlertaInasistenciaTS_(cicloSel, mesRef, grp, aluId) {
+      return `${cicloSel}__${mesRef}__${grp}__${aluId}`;
+    }
+
+    function obtenerInasistenciasAtendidasTS_() {
+      const obj = safeGet(STORAGE_INAS_ATENDIDAS_TS, {});
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    }
+
     function contarAlertasInasistenciasTS_() {
       try {
         const cant = Math.max(1, parseInt(leerTextoStorage_('est118_ts_alerta_inas_cant', '3'), 10) || 3);
@@ -2203,12 +2212,18 @@
         const mesRef = parseInt(document.getElementById('tsInasMesReferencia')?.value || String(new Date().getMonth() + 1), 10);
         const cicloSel = window.tsCicloSeleccionado || cicloActivo;
         const grupos = obtenerGruposDisponiblesTS(cicloSel);
-        let total = 0;
+        const atendidasMap = obtenerInasistenciasAtendidasTS_();
+        let totalPendientes = 0;
+
         grupos.forEach(grp => {
           const claveStorage = `EST118_asist_${cicloSel}_${grp}_mes_${mesRef}`;
           const asist = (dbAsistenciaAlumnos && dbAsistenciaAlumnos[claveStorage]) || safeGet(claveStorage, {}) || {};
           const partes = grp.split('°');
-          const alumnos = (Array.isArray(dbAlumnos) ? dbAlumnos : []).filter(a => a && (!a.ciclo || a.ciclo === cicloSel) && String(a.grado || '') === (partes[0] || '') && String(a.grupo || '').replace(/^[1-3]°?/, '').trim() === (partes[1] || ''));
+          const alumnos = (Array.isArray(dbAlumnos) ? dbAlumnos : []).filter(a =>
+            a && (!a.ciclo || a.ciclo === cicloSel) &&
+            String(a.grado || '') === (partes[0] || '') &&
+            String(a.grupo || '').replace(/^[1-3]°?/, '').trim() === (partes[1] || '')
+          );
           alumnos.forEach(alu => {
             const diasMap = asist[alu.id] || {};
             const fechas = Object.keys(diasMap).sort();
@@ -2218,10 +2233,14 @@
                 totF++; racha++; if (racha > rachaMax) rachaMax = racha;
               } else racha = 0;
             });
-            if (temp === 'seguidas' ? rachaMax >= cant : totF >= cant) total++;
+            const cumple = temp === 'seguidas' ? rachaMax >= cant : totF >= cant;
+            if (cumple) {
+              const claveAt = _claveAlertaInasistenciaTS_(cicloSel, mesRef, grp, alu.id);
+              if (!atendidasMap[claveAt]?.atendido) totalPendientes++;
+            }
           });
         });
-        return total;
+        return totalPendientes;
       } catch (e) {
         return 0;
       }
@@ -9725,6 +9744,35 @@
       `;
     }
 
+    function alternarAtendidoInasistenciaTS(claveAlerta, nombreAlumno, grupo, event) {
+      if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+      const mapa = obtenerInasistenciasAtendidasTS_();
+      const yaAtendido = Boolean(mapa[claveAlerta]?.atendido);
+
+      if (yaAtendido) {
+        delete mapa[claveAlerta];
+      } else {
+        mapa[claveAlerta] = {
+          atendido: true,
+          fechaAtencion: new Date().toISOString().slice(0, 10),
+          atendidoPor: currentUser?.name || currentUser?.user || 'Trabajo Social',
+          alumno: nombreAlumno || '',
+          grupo: grupo || ''
+        };
+      }
+
+      safeSet(STORAGE_INAS_ATENDIDAS_TS, mapa);
+      programarSyncModulo('trabajo_social_docs');
+      if (typeof registrarActividadAuditoria === 'function') {
+        registrarActividadAuditoria(
+          yaAtendido ? 'Revirtió Alerta de Inasistencia a Pendiente' : 'Atendió Alerta de Inasistencia',
+          `Alumno: ${nombreAlumno || '-'} (${grupo || '-'}) → ${yaAtendido ? 'Pendiente' : 'Atendido'}.`
+        );
+      }
+      renderizarAlertasInasistenciasTS();
+      actualizarIndicadoresAlertasGlobales();
+    }
+
     function renderizarAlertasInasistenciasTS() {
       const cont = document.getElementById('tsContenedorAlertasInasistencias');
       const badge = document.getElementById('tsBadgeAlertasInasistencias');
@@ -9737,9 +9785,11 @@
       const temp = document.getElementById('tsInasTemporalidadSelect')?.value || 'seguidas';
       const grupoFiltro = document.getElementById('tsInasGrupoFiltro')?.value || '';
       const mesRef = parseInt(document.getElementById('tsInasMesReferencia')?.value || String(new Date().getMonth() + 1), 10);
+      const modoVista = window._tsVistaInasistenciasModo || 'pendientes';
       const cicloSel = window.tsCicloSeleccionado || cicloActivo;
       const mesesNombres = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
       const nombreMes = mesesNombres[mesRef] || String(mesRef);
+      const atendidasMap = obtenerInasistenciasAtendidasTS_();
 
       safeSet('est118_ts_alerta_inas_cant', cant);
       safeSet('est118_ts_alerta_inas_temp', temp);
@@ -9772,28 +9822,57 @@
           const totalF = fechasF.length;
           const cumple = temp === 'seguidas' ? (rachaMax >= cant) : (totalF >= cant);
           if (cumple) {
-            hallazgos.push({ grupo: grp, nombre: alu.nombre, faltas: temp === 'seguidas' ? rachaMax : totalF, totalF, rachaMax, fechasFaltas: fechasF, fechasRetardos: fechasR, fechasJustificados: fechasJ, nombreMes });
+            const claveAlerta = _claveAlertaInasistenciaTS_(cicloSel, mesRef, grp, alu.id);
+            const atendido = Boolean(atendidasMap[claveAlerta]?.atendido);
+            hallazgos.push({
+              claveAlerta, atendido, grupo: grp, nombre: alu.nombre,
+              faltas: temp === 'seguidas' ? rachaMax : totalF, totalF, rachaMax,
+              fechasFaltas: fechasF, fechasRetardos: fechasR, fechasJustificados: fechasJ, nombreMes
+            });
           }
         });
       });
 
-      window._tsAlertasInasistenciasCache = hallazgos;
-      if (badge) badge.textContent = String(hallazgos.length);
+      const pendientesCount = hallazgos.filter(h => !h.atendido).length;
+      if (badge) badge.textContent = String(pendientesCount);
       const btnSub = document.getElementById('btnSubTSInasistencias');
-      if (btnSub) btnSub.classList.toggle('tab-alerta-roja', hallazgos.length > 0);
+      if (btnSub) btnSub.classList.toggle('tab-alerta-roja', pendientesCount > 0);
       actualizarIndicadoresAlertasGlobales();
 
-      if (!hallazgos.length) {
-        cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Sin alertas de inasistencias con los criterios actuales.</p>';
+      const mostrados = hallazgos.filter(h => {
+        if (modoVista === 'pendientes') return !h.atendido;
+        if (modoVista === 'atendidos') return h.atendido;
+        return true;
+      });
+      window._tsAlertasInasistenciasCache = mostrados;
+
+      const barraFiltroHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b text-[11px]">
+          <div class="font-bold text-gray-700">Pendientes: <span class="text-rose-700">${pendientesCount}</span> · Total detectados: <b>${hallazgos.length}</b></div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="window._tsVistaInasistenciasModo='pendientes'; renderizarAlertasInasistenciasTS();" class="px-2.5 py-1 rounded-lg font-bold ${modoVista === 'pendientes' ? 'bg-rose-700 text-white' : 'bg-gray-100 text-gray-700'}">Pendientes</button>
+            <button type="button" onclick="window._tsVistaInasistenciasModo='todos'; renderizarAlertasInasistenciasTS();" class="px-2.5 py-1 rounded-lg font-bold ${modoVista === 'todos' ? 'bg-rose-700 text-white' : 'bg-gray-100 text-gray-700'}">Todos</button>
+            <button type="button" onclick="window._tsVistaInasistenciasModo='atendidos'; renderizarAlertasInasistenciasTS();" class="px-2.5 py-1 rounded-lg font-bold ${modoVista === 'atendidos' ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-700'}">Atendidos</button>
+          </div>
+        </div>
+      `;
+
+      if (!mostrados.length) {
+        cont.innerHTML = barraFiltroHTML + '<p class="text-xs text-gray-400 text-center py-4">Sin alertas de inasistencias para el filtro seleccionado.</p>';
         return;
       }
-      cont.innerHTML = `<table class="w-full text-xs border-collapse"><thead><tr class="bg-rose-50 border-b text-left"><th class="p-2">Alumno (clic para ver fechas)</th><th class="p-2">Grupo</th><th class="p-2 text-center">Faltas (F)</th><th class="p-2 text-left">Fechas</th></tr></thead><tbody class="divide-y">${
-        hallazgos.map((h, i) => `
+
+      cont.innerHTML = barraFiltroHTML + `<table class="w-full text-xs border-collapse"><thead><tr class="bg-rose-50 border-b text-left"><th class="p-2">Alumno (clic para ver fechas)</th><th class="p-2">Grupo</th><th class="p-2 text-center">Faltas (F)</th><th class="p-2 text-left">Fechas</th><th class="p-2 text-center">Estado</th><th class="p-2 text-right">Acción</th></tr></thead><tbody class="divide-y">${
+        mostrados.map((h, i) => `
           <tr class="hover:bg-rose-50/50 cursor-pointer" onclick="mostrarDetalleFechasInasistenciasTS(${i})">
             <td class="p-2 font-bold text-rose-900 underline">${_escTS(h.nombre)}</td>
             <td class="p-2">${_escTS(h.grupo)}</td>
             <td class="p-2 text-center font-extrabold text-rose-800">${h.faltas}</td>
             <td class="p-2 text-[11px] text-gray-600">${_escTS((h.fechasFaltas || []).join(', ') || '-')}</td>
+            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${h.atendido ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${h.atendido ? 'Atendido' : 'Pendiente'}</span></td>
+            <td class="p-2 text-right whitespace-nowrap">
+              <button type="button" onclick="alternarAtendidoInasistenciaTS('${_escAttrTS(h.claveAlerta)}','${_escAttrTS(h.nombre)}','${_escAttrTS(h.grupo)}',event)" class="px-2.5 py-1 rounded-lg font-bold text-[11px] text-white ${h.atendido ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-700 hover:bg-emerald-800'}">${h.atendido ? 'Pendiente' : 'Atendido'}</button>
+            </td>
           </tr>
         `).join('')
       }</tbody></table>`;
