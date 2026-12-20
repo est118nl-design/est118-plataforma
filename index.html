@@ -5182,7 +5182,7 @@
               <div class="grid md:grid-cols-3 gap-3">
                 <div>
                   <label class="block font-bold text-gray-700 mb-1">🔍 Buscar por Usuario, Acción o Detalle:</label>
-                  <input type="text" id="filtroBuscadorAuditoria" oninput="renderizarTablaHistorialAuditoria()" placeholder="Escriba para buscar..." class="w-full p-2 border rounded-lg font-semibold bg-gray-50">
+                  <input type="search" id="filtroBuscadorAuditoria" name="filtro_auditoria_est118" value="" autocomplete="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly');" oninput="renderizarTablaHistorialAuditoria()" placeholder="Escriba para buscar..." class="w-full p-2 border rounded-lg font-semibold bg-gray-50">
                 </div>
                 <div>
                   <label class="block font-bold text-gray-700 mb-1">📌 Tipo de Acción:</label>
@@ -5194,7 +5194,7 @@
                   </select>
                 </div>
                 <div class="flex items-end">
-                  <button type="button" onclick="renderizarTablaHistorialAuditoria()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 rounded-lg">🔄 Actualizar Registro</button>
+                  <button type="button" id="btnActualizarAuditoria" onclick="actualizarRegistroAuditoriaDesdeNube(this)" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 rounded-lg transition">🔄 Actualizar Registro</button>
                 </div>
               </div>
             </div>
@@ -5275,6 +5275,41 @@
           </div>
         </div>
       `;
+    }
+
+    async function actualizarRegistroAuditoriaDesdeNube(btn) {
+      const boton = btn || document.getElementById('btnActualizarAuditoria');
+      if (boton) {
+        boton.disabled = true;
+        boton.textContent = '⏳ Sincronizando...';
+      }
+      try {
+        if (typeof forzarSincronizacionCompletaNube === 'function') {
+          await Promise.resolve(forzarSincronizacionCompletaNube());
+        } else if (typeof leerEstadoViaJsonp === 'function') {
+          const estado = await leerEstadoViaJsonp();
+          if (estado && typeof aplicarEstadoDesdeNube === 'function') {
+            aplicarEstadoDesdeNube(estado);
+          }
+        }
+      } catch (e) {
+        console.warn('Error al sincronizar auditoría desde la nube:', e);
+      }
+      if (typeof renderizarTablaHistorialAuditoria === 'function') {
+        renderizarTablaHistorialAuditoria();
+        setTimeout(() => {
+          if (typeof renderizarTablaHistorialAuditoria === 'function') {
+            renderizarTablaHistorialAuditoria();
+          }
+        }, 900);
+      }
+      if (boton) {
+        boton.textContent = '✅ Registro Actualizado';
+        setTimeout(() => {
+          boton.textContent = '🔄 Actualizar Registro';
+          boton.disabled = false;
+        }, 1500);
+      }
     }
 
     function switchConfigSubTab(subId) {
@@ -7672,7 +7707,7 @@
               <p class="text-[11px] text-gray-500">Consulta la descripción y descarga o visualiza los documentos cargados por Dirección.</p>
             </div>
             <div class="flex items-center gap-2">
-              <input id="filtroDocInstDoc" oninput="renderizarDocumentosDocente()" type="text" placeholder="Buscar documento..." class="p-2 border rounded-xl bg-gray-50 text-xs w-56">
+              <input id="filtroDocInstDoc" name="filtro_docs_est118" value="" oninput="renderizarDocumentosDocente()" type="search" autocomplete="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly');" placeholder="Buscar documento..." class="p-2 border rounded-xl bg-gray-50 text-xs w-56">
               <button type="button" onclick="forzarSincronizacionCompletaNube()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-[11px] rounded-xl border">🔄 Actualizar</button>
             </div>
           </div>
