@@ -5349,6 +5349,177 @@
         }
       });
     }
+    function toggleTodasCasillasLimpieza(marcar) {
+      document.querySelectorAll('.chk-limpieza-modulo').forEach(chk => {
+        chk.checked = !!marcar;
+      });
+    }
+
+    function _validarCredencialAutorizadaLimpieza_(passIngresada) {
+      const clave = String(passIngresada || '').trim();
+      if (!clave) return null;
+
+      // Verifica contra todos los usuarios registrados con rol Director o Directivo (y usuario 'arturo')
+      if (typeof dbDocentesUsers === 'object' && dbDocentesUsers) {
+        const entradas = Object.entries(dbDocentesUsers);
+        for (let i = 0; i < entradas.length; i++) {
+          const [uKey, uObj] = entradas[i];
+          if (!uObj || typeof uObj !== 'object') continue;
+          const rolNorm = String(uObj.role || uObj.rol || '').trim().toLowerCase();
+          const esAutorizado = (rolNorm === 'director' || rolNorm === 'directivo' || String(uKey).toLowerCase() === 'arturo');
+          if (!esAutorizado) continue;
+          const passReal = String(uObj.pass ?? uObj.password ?? uObj.clave ?? '').trim();
+          if (passReal && passReal === clave) {
+            return { key: uKey, name: uObj.name || uObj.nombre || uKey, role: uObj.role || uObj.rol || 'Directivo' };
+          }
+        }
+      }
+      return null;
+    }
+
+    function ejecutarLimpiezaSelectivaCiclo() {
+      const seleccionados = Array.from(document.querySelectorAll('.chk-limpieza-modulo:checked')).map(c => c.value);
+      if (!seleccionados.length) {
+        return alert('⚠️ Selecciona al menos un apartado para limpiar.');
+      }
+
+      const inpPass = document.getElementById('txtPassConfirmarLimpieza');
+      const passIngresada = inpPass?.value || '';
+      const autorizador = _validarCredencialAutorizadaLimpieza_(passIngresada);
+
+      if (!autorizador) {
+        return alert('🔒 Contraseña incorrecta o sin autorización.\nSolo la contraseña del Directivo o del Director puede ejecutar esta limpieza.');
+      }
+
+      const ciclo = String(cicloActivo || '').trim();
+      const etiquetas = {
+        calificaciones: 'Calificaciones',
+        fichas_descriptivas: 'Fichas Descriptivas',
+        asistencia_alumnos: 'Asistencia de Alumnos',
+        reportes_conducta: 'Reportes de Conducta',
+        incidencias: 'Incidencias y Alertas',
+        inasistencias_docentes: 'Asistencia del Personal',
+        trabajo_social: 'Trabajo Social (Fichas, Cartas y Citatorios)',
+        planeaciones: 'Planeaciones Docentes',
+        documentos: 'Documentos Institucionales',
+        auditoria: 'Bitácora e Historial'
+      };
+      const listaTxt = seleccionados.map(s => '• ' + (etiquetas[s] || s)).join('\n');
+
+      if (!confirm(`⚠️ CONFIRMACIÓN DEFINITIVA\n\nAutorizado por: ${autorizador.name} [${autorizador.role}]\nCiclo Escolar: ${ciclo}\n\nSe eliminarán permanentemente los datos de:\n${listaTxt}\n\n¿Deseas continuar?`)) {
+        return;
+      }
+
+      const perteneceAlCiclo = (item) => {
+        if (!item || typeof item !== 'object') return false;
+        const c = String(item.ciclo || item.cicloEscolar || '').trim();
+        return !c || c === ciclo;
+      };
+
+      const limpiarObjetoPorCiclo = (obj) => {
+        if (!obj || typeof obj !== 'object') return {};
+        const nuevo = {};
+        Object.keys(obj).forEach(k => {
+          if (k === ciclo || k.includes(ciclo)) return;
+          nuevo[k] = obj[k];
+        });
+        return nuevo;
+      };
+
+      if (seleccionados.includes('calificaciones')) {
+        dbCalificaciones = limpiarObjetoPorCiclo(dbCalificaciones);
+        safeSet('EST118_dbCalificaciones', dbCalificaciones);
+      }
+
+      if (seleccionados.includes('fichas_descriptivas')) {
+        dbFichasDescriptivas = limpiarObjetoPorCiclo(dbFichasDescriptivas);
+        safeSet('EST118_dbFichasDescriptivas', dbFichasDescriptivas);
+      }
+
+      if (seleccionados.includes('asistencia_alumnos')) {
+        dbAsistenciaAlumnos = limpiarObjetoPorCiclo(dbAsistenciaAlumnos);
+        safeSet('EST118_dbAsistenciaAlumnos', dbAsistenciaAlumnos);
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.toLowerCase().includes('asist') && k.includes(ciclo)) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+      }
+
+      if (seleccionados.includes('reportes_conducta')) {
+        const reps = safeGet('est118_pref_reportes_alumnos_v1', []);
+        const filtrados = Array.isArray(reps) ? reps.filter(r => !perteneceAlCiclo(r)) : [];
+        safeSet('est118_pref_reportes_alumnos_v1', filtrados);
+      }
+
+      if (seleccionados.includes('incidencias')) {
+        dbIncidencias = Array.isArray(dbIncidencias) ? dbIncidencias.filter(i => !perteneceAlCiclo(i)) : [];
+        safeSet('EST118_dbIncidencias', dbIncidencias);
+        if (window.dbIncidenciasApp && typeof window.dbIncidenciasApp === 'object') {
+          window.dbIncidenciasApp = limpiarObjetoPorCiclo(window.dbIncidenciasApp);
+          safeSet('est118_incidencias_v1', window.dbIncidenciasApp);
+        }
+      }
+
+      if (seleccionados.includes('inasistencias_docentes')) {
+        dbInasistenciasDocentes = Array.isArray(dbInasistenciasDocentes)
+          ? dbInasistenciasDocentes.filter(i => !perteneceAlCiclo(i))
+          : [];
+        safeSet('EST118_dbInasistenciasDocentes', dbInasistenciasDocentes);
+      }
+
+      if (seleccionados.includes('trabajo_social')) {
+        dbFichasAlumnos = limpiarObjetoPorCiclo(dbFichasAlumnos);
+        safeSet('EST118_dbFichasAlumnos', dbFichasAlumnos);
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.toLowerCase().includes('ficha') && k.includes(ciclo)) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+
+        const cartas = safeGet('est118_cartas_compromiso_v1', []);
+        safeSet('est118_cartas_compromiso_v1', Array.isArray(cartas) ? cartas.filter(c => !perteneceAlCiclo(c)) : []);
+
+        const citatorios = safeGet('est118_citatorios_v1', []);
+        safeSet('est118_citatorios_v1', Array.isArray(citatorios) ? citatorios.filter(c => !perteneceAlCiclo(c)) : []);
+
+        const atendidas = safeGet('est118_ts_inasistencias_atendidas_v1', {});
+        safeSet('est118_ts_inasistencias_atendidas_v1', limpiarObjetoPorCiclo(atendidas));
+      }
+
+      if (seleccionados.includes('planeaciones')) {
+        dbPlaneaciones = Array.isArray(dbPlaneaciones) ? dbPlaneaciones.filter(p => !perteneceAlCiclo(p)) : [];
+        safeSet('EST118_dbPlaneaciones', dbPlaneaciones);
+      }
+
+      if (seleccionados.includes('documentos')) {
+        dbDocumentosInstitucionales = Array.isArray(dbDocumentosInstitucionales)
+          ? dbDocumentosInstitucionales.filter(d => !perteneceAlCiclo(d))
+          : [];
+        safeSet('EST118_dbDocumentosInstitucionales', dbDocumentosInstitucionales);
+      }
+
+      if (seleccionados.includes('auditoria')) {
+        dbHistorialAuditoria = [];
+        safeSet('EST118_dbHistorialAuditoria', []);
+      }
+
+      if (typeof registrarActividadAuditoria === 'function') {
+        registrarActividadAuditoria(
+          'Limpieza Selectiva de Datos',
+          `Autorizado por ${autorizador.name} [${autorizador.role}] en ciclo ${ciclo}. Módulos limpiados: ${seleccionados.map(s => etiquetas[s] || s).join(', ')}.`
+        );
+      }
+
+      if (typeof guardarTodoEnMemoria === 'function') guardarTodoEnMemoria(false);
+      if (typeof guardarTodoEnNube === 'function') guardarTodoEnNube();
+
+      if (inpPass) inpPass.value = '';
+      toggleTodasCasillasLimpieza(false);
+
+      alert(`✅ Limpieza completada para el ciclo ${ciclo} y sincronizada con la nube.\nSe recargará la plataforma para reflejar los cambios.`);
+      setTimeout(() => location.reload(), 800);
+    }
 
     function verificarCambioRolCredencial() {
       const rol = document.getElementById('nuevoUsuarioRol')?.value;
