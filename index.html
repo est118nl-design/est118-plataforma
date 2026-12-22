@@ -5766,11 +5766,172 @@
             <div id="contenedorTablaAuditoria" class="overflow-x-auto bg-white border rounded-xl p-2 max-h-[480px]"></div>
           </div>
 
-          <div id="subConfigRespaldos" class="bg-gray-50 p-5 rounded-xl border space-y-4 hidden max-w-2xl text-xs">
-            <h4 class="font-bold uppercase text-red-800 text-sm">💾 Respaldos por Ciclo Escolar y Restauración Integral</h4>
-            <div class="space-y-4">
+          <div id="subConfigRespaldos" class="bg-gray-50 p-5 rounded-xl border space-y-5 hidden max-w-4xl text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <div>
+                <h4 class="font-extrabold uppercase text-red-800 text-sm">💾 Centro de Respaldos y Restauración</h4>
+                <p class="text-[11px] text-gray-500">Gestiona respaldos automáticos programables en Google Drive, respaldos manuales por ciclo escolar y restauración de archivos <code>.json</code>.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-800 font-bold text-[11px]">Ciclo activo: ${_escBase(cicloActivo)}</span>
+            </div>
+
+            <!-- TARJETA PRINCIPAL: RESPALDOS AUTOMÁTICOS EN GOOGLE DRIVE -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="bg-gradient-to-r from-slate-900 via-red-950 to-slate-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-lg">⏱️</div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h5 class="font-extrabold text-sm tracking-tight">Respaldos Automáticos en Google Drive</h5>
+                      <span id="badgeEstadoRespAuto" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-600 text-white uppercase">Cargando...</span>
+                    </div>
+                    <p id="lblRutaRespAuto" class="text-[11px] text-slate-300 mt-0.5">📁 EST118_Archivos_Nube / ${_escBase(cicloActivo)} / Respaldos_Automaticos</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a id="linkCarpetaRespAuto" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-[11px] transition">📂 Abrir carpeta ↗</a>
+                  <button type="button" onclick="cargarConfigRespaldoAutoUI()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-[11px] transition">🔄 Actualizar</button>
+                </div>
+              </div>
+
+              <div class="p-5 space-y-5">
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Último respaldo automático</div>
+                    <div id="lblUltimoRespAutoInfo" class="font-extrabold text-slate-800 mt-0.5">Sin ejecutar aún</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Activadores en Google</div>
+                    <div id="lblTriggersRespAuto" class="font-extrabold text-slate-800 mt-0.5">—</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[10px] font-bold uppercase text-slate-500">Interruptor maestro</div>
+                      <div id="lblToggleRespAutoTxt" class="font-extrabold text-slate-700 mt-0.5">Pausado</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="autoRespActivo" onchange="actualizarResumenRespaldoAuto()" class="sr-only peer">
+                      <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div class="p-4 rounded-xl bg-gray-50 border space-y-3">
+                    <div class="font-extrabold text-gray-800 uppercase text-[11px] border-b pb-1.5">📅 Programación y Alcance</div>
+                    <div>
+                      <label for="autoRespFrecuencia" class="block font-bold text-gray-700 mb-1">Frecuencia del respaldo:</label>
+                      <select id="autoRespFrecuencia" onchange="actualizarCamposFrecuenciaRespaldoAuto(); actualizarResumenRespaldoAuto();" class="w-full p-2.5 border rounded-xl bg-white font-bold text-gray-800">
+                        <option value="diario" selected>Diario (Recomendado)</option>
+                        <option value="cada_12_horas">Cada 12 horas (Alta protección)</option>
+                        <option value="cada_6_horas">Cada 6 horas (Máxima protección)</option>
+                        <option value="semanal">Semanal (Elegir día y hora)</option>
+                        <option value="quincenal">Quincenal (Días 1 y 15)</option>
+                        <option value="mensual">Mensual (Elegir día del mes)</option>
+                      </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                      <div id="wrapAutoRespHora">
+                        <label for="autoRespHora" class="block font-bold text-gray-700 mb-1">Hora aprox. (CST):</label>
+                        <select id="autoRespHora" onchange="actualizarResumenRespaldoAuto()" class="w-full p-2 border rounded-xl bg-white font-bold text-gray-800">
+                          ${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === 23 ? 'selected' : ''}>${String(h).padStart(2, '0')}:00 h</option>`).join('')}
+                        </select>
+                      </div>
+                      <div id="wrapAutoRespDiaSemana" class="hidden">
+                        <label for="autoRespDiaSemana" class="block font-bold text-gray-700 mb-1">Día de la semana:</label>
+                        <select id="autoRespDiaSemana" onchange="actualizarResumenRespaldoAuto()" class="w-full p-2 border rounded-xl bg-white font-bold text-gray-800">
+                          <option value="LUNES">Lunes</option>
+                          <option value="MARTES">Martes</option>
+                          <option value="MIERCOLES">Miércoles</option>
+                          <option value="JUEVES">Jueves</option>
+                          <option value="VIERNES" selected>Viernes</option>
+                          <option value="SABADO">Sábado</option>
+                          <option value="DOMINGO">Domingo</option>
+                        </select>
+                      </div>
+                      <div id="wrapAutoRespDiaMes" class="hidden">
+                        <label for="autoRespDiaMes" class="block font-bold text-gray-700 mb-1">Día del mes:</label>
+                        <select id="autoRespDiaMes" onchange="actualizarResumenRespaldoAuto()" class="w-full p-2 border rounded-xl bg-white font-bold text-gray-800">
+                          ${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}">Día ${i + 1}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="autoRespAlcance" class="block font-bold text-gray-700 mb-1">¿Qué datos respaldar?:</label>
+                      <select id="autoRespAlcance" onchange="actualizarResumenRespaldoAuto()" class="w-full p-2.5 border rounded-xl bg-white font-bold text-gray-800">
+                        <option value="CICLO_ACTIVO" selected>Solo ciclo escolar en curso (Recomendado)</option>
+                        <option value="TODOS">Todos los ciclos escolares completos</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="p-4 rounded-xl bg-gray-50 border space-y-3">
+                    <div class="font-extrabold text-gray-800 uppercase text-[11px] border-b pb-1.5">🗂️ Retención, Bitácora y Alertas</div>
+                    <div>
+                      <label for="autoRespMaxConservar" class="block font-bold text-gray-700 mb-1">Respaldos a conservar antes de rotar los antiguos:</label>
+                      <select id="autoRespMaxConservar" onchange="actualizarResumenRespaldoAuto()" class="w-full p-2.5 border rounded-xl bg-white font-bold text-gray-800">
+                        <option value="5">Últimos 5 respaldos</option>
+                        <option value="7">Últimos 7 respaldos (1 semana diario)</option>
+                        <option value="10">Últimos 10 respaldos</option>
+                        <option value="15" selected>Últimos 15 respaldos (Recomendado)</option>
+                        <option value="20">Últimos 20 respaldos</option>
+                        <option value="30">Últimos 30 respaldos (1 mes diario)</option>
+                        <option value="60">Últimos 60 respaldos</option>
+                        <option value="90">Últimos 90 respaldos</option>
+                        <option value="0">Conservar todos (sin borrar)</option>
+                      </select>
+                      <p class="text-[10px] text-gray-500 mt-1">Al superar el límite, solo los respaldos automáticos más viejos se envían a la papelera de Drive.</p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-2">
+                      <div>
+                        <label for="autoRespCorreo" class="block font-bold text-gray-700 mb-1">Correo de aviso (opcional):</label>
+                        <input type="email" id="autoRespCorreo" placeholder="direccion@correo.com" class="w-full p-2 border rounded-xl bg-white font-medium">
+                      </div>
+                      <div>
+                        <label for="autoRespNotificarModo" class="block font-bold text-gray-700 mb-1">Cuándo notificar:</label>
+                        <select id="autoRespNotificarModo" class="w-full p-2 border rounded-xl bg-white font-bold text-gray-800">
+                          <option value="errores" selected>Solo si hay error (Rec.)</option>
+                          <option value="siempre">En cada respaldo</option>
+                          <option value="nunca">No enviar correos</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <label class="flex items-center gap-2 font-bold text-gray-700 cursor-pointer pt-1">
+                      <input type="checkbox" id="autoRespIncluirAuditoria" checked class="rounded text-red-800 w-4 h-4">
+                      <span>Registrar cada respaldo automático en Bitácora e Historial</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="autoRespResumenPlan" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-semibold text-[11px]">
+                  Configura tus preferencias y pulsa "Guardar Programación".
+                </div>
+
+                <div class="flex flex-wrap gap-2.5">
+                  <button type="button" id="btnGuardarRespAuto" onclick="guardarConfigRespaldoAuto()" class="flex-1 min-w-[200px] bg-red-800 hover:bg-red-900 text-white font-extrabold py-2.5 px-4 rounded-xl shadow transition">💾 Guardar Programación</button>
+                  <button type="button" id="btnEjecutarRespAutoAhora" onclick="ejecutarRespaldoAutoAhora()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl shadow transition">⚡ Respaldar Ahora</button>
+                </div>
+
+                <p class="text-[10px] text-gray-400">Nota: Google Apps Script ejecuta los activadores de tiempo en una ventana aproximada de ±15–30 minutos respecto a la hora programada, incluso con tu equipo apagado.</p>
+
+                <div class="pt-3 border-t space-y-2">
+                  <div class="font-extrabold text-gray-800 uppercase text-[11px]">📦 Respaldos automáticos almacenados en el ciclo en curso</div>
+                  <div id="contenedorListaRespAuto" class="overflow-x-auto max-h-56">
+                    <p class="text-gray-400 italic text-center py-3">Abre esta pestaña o pulsa "Actualizar" para consultar los respaldos en Google Drive.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RESPALDO MANUAL Y RESTAURACIÓN -->
+            <div class="grid md:grid-cols-2 gap-4">
               <div class="bg-white p-4 rounded-xl border space-y-3">
-                <p class="text-gray-600 font-medium">Elige el <b>Ciclo Escolar</b> que deseas respaldar (o <b>Todos los Ciclos</b>). En Google Drive cada ciclo tiene su propia carpeta independiente para que puedas moverla o archivarla si necesitas liberar espacio.</p>
+                <h5 class="font-extrabold text-gray-800 uppercase text-[11px] border-b pb-1">📤 Respaldo Manual por Ciclo Escolar</h5>
+                <p class="text-gray-600 font-medium text-[11px]">Elige el <b>Ciclo Escolar</b> que deseas respaldar (o <b>Todos los Ciclos</b>). En Google Drive cada ciclo tiene su propia carpeta independiente para moverla o archivarla si necesitas liberar espacio.</p>
                 <div>
                   <label for="selectCicloRespaldoConfig" class="block font-bold text-gray-700 mb-1">Ciclo Escolar a respaldar:</label>
                   <select id="selectCicloRespaldoConfig" class="w-full p-2.5 border rounded-xl font-bold text-red-800 bg-gray-50 text-center">
@@ -5779,13 +5940,17 @@
                   </select>
                 </div>
                 <div class="grid sm:grid-cols-2 gap-2">
-                  <button type="button" onclick="exportarBaseDeDatosTotal()" class="bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 px-3 rounded-xl shadow">📥 Descargar Respaldo (.json)</button>
-                  <button type="button" onclick="crearRespaldoCicloEnDrive()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 px-3 rounded-xl shadow">☁️ Guardar Respaldo en Drive</button>
+                  <button type="button" onclick="exportarBaseDeDatosTotal()" class="bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 px-3 rounded-xl shadow">📥 Descargar (.json)</button>
+                  <button type="button" onclick="crearRespaldoCicloEnDrive()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 px-3 rounded-xl shadow">☁️ Guardar en Drive</button>
                 </div>
               </div>
-              <div class="bg-white p-4 rounded-xl border space-y-2">
-                <p class="text-red-800 font-bold">⚠️ Restauración de Datos:</p>
-                <input type="file" id="inputArchivoRestaurar" accept=".json" class="w-full border p-2 rounded-lg bg-gray-50 font-medium">
+
+              <div class="bg-white p-4 rounded-xl border space-y-3 flex flex-col justify-between">
+                <div class="space-y-2">
+                  <h5 class="font-extrabold text-red-800 uppercase text-[11px] border-b pb-1">⚠️ Restauración de Datos</h5>
+                  <p class="text-gray-600 font-medium text-[11px]">Sube cualquier archivo <code>.json</code> (respaldo manual o descargado de <code>Respaldos_Automaticos</code>) para restaurar el sistema.</p>
+                  <input type="file" id="inputArchivoRestaurar" accept=".json" class="w-full border p-2 rounded-lg bg-gray-50 font-medium">
+                </div>
                 <button type="button" onclick="restaurarBaseDeDatosTotal()" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-2.5 rounded-xl shadow mt-1">🔄 Cargar y Restaurar Sistema</button>
               </div>
             </div>
@@ -6012,6 +6177,9 @@
         if (subId === 'subConfigAuditoria') {
           poblarSelectPersonalAuditoria_();
           renderizarTablaHistorialAuditoria();
+        }
+        if (subId === 'subConfigRespaldos' && typeof cargarConfigRespaldoAutoUI === 'function') {
+          cargarConfigRespaldoAutoUI();
         }
         if (subId === 'subConfigPromocionFichas') renderizarPanelPromocionFichasConfig();
         if (subId === 'subConfigLimpiezaDatos') {
@@ -6793,6 +6961,282 @@
         actualizarIndicadorNube('⚠️ Error respaldo', 'warn');
         alert('❌ ' + (err.message || err));
       }
+    }
+
+    // =========================================================================
+    // RESPALDOS AUTOMÁTICOS PROGRAMABLES EN GOOGLE DRIVE (PANEL CONFIGURACIÓN)
+    // =========================================================================
+    function actualizarCamposFrecuenciaRespaldoAuto() {
+      const frec = document.getElementById('autoRespFrecuencia')?.value || 'diario';
+      const usaHora = ['diario', 'semanal', 'quincenal', 'mensual'].includes(frec);
+      document.getElementById('wrapAutoRespHora')?.classList.toggle('hidden', !usaHora);
+      document.getElementById('wrapAutoRespDiaSemana')?.classList.toggle('hidden', frec !== 'semanal');
+      document.getElementById('wrapAutoRespDiaMes')?.classList.toggle('hidden', frec !== 'mensual');
+    }
+
+    function actualizarResumenRespaldoAuto() {
+      const activo = Boolean(document.getElementById('autoRespActivo')?.checked);
+      const frec = document.getElementById('autoRespFrecuencia')?.value || 'diario';
+      const hora = parseInt(document.getElementById('autoRespHora')?.value || '23', 10);
+      const diaSem = document.getElementById('autoRespDiaSemana')?.value || 'VIERNES';
+      const diaMes = document.getElementById('autoRespDiaMes')?.value || '1';
+      const alcance = document.getElementById('autoRespAlcance')?.value || 'CICLO_ACTIVO';
+      const maxC = parseInt(document.getElementById('autoRespMaxConservar')?.value || '15', 10);
+
+      const lblToggle = document.getElementById('lblToggleRespAutoTxt');
+      if (lblToggle) {
+        lblToggle.textContent = activo ? 'Activado' : 'Pausado';
+        lblToggle.className = activo ? 'font-extrabold text-emerald-700 mt-0.5' : 'font-extrabold text-slate-600 mt-0.5';
+      }
+
+      const resumenEl = document.getElementById('autoRespResumenPlan');
+      if (!resumenEl) return;
+
+      const horaFmt = `${String(hora).padStart(2, '0')}:00 h`;
+      const descFrec = {
+        cada_6_horas: 'cada 6 horas',
+        cada_12_horas: 'cada 12 horas',
+        diario: `todos los días aprox. a las ${horaFmt}`,
+        semanal: `cada ${diaSem.toLowerCase()} aprox. a las ${horaFmt}`,
+        quincenal: `los días 1 y 15 de cada mes aprox. a las ${horaFmt}`,
+        mensual: `el día ${diaMes} de cada mes aprox. a las ${horaFmt}`
+      }[frec] || frec;
+
+      const descAlcance = alcance === 'TODOS' ? 'todos los ciclos escolares' : `el ciclo en curso (${cicloActivo})`;
+      const descRet = maxC > 0 ? `conservará los últimos ${maxC} archivos (rotando los anteriores a papelera)` : 'conservará todos los respaldos sin borrar';
+
+      if (!activo) {
+        resumenEl.className = 'p-3 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-[11px]';
+        resumenEl.textContent = '⏸️ Los respaldos automáticos están pausados. Activa el interruptor y guarda para programar.';
+      } else {
+        resumenEl.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold text-[11px]';
+        resumenEl.textContent = `✅ Se ejecutará ${descFrec}, guardando ${descAlcance} dentro de EST118_Archivos_Nube / ${cicloActivo} / Respaldos_Automaticos, y ${descRet}.`;
+      }
+    }
+
+    function _renderizarEstadoRespaldoAutoUI_(data) {
+      if (!data || typeof data !== 'object') return;
+      const cfg = data.config || {};
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = String(v); };
+      const chkAct = document.getElementById('autoRespActivo');
+      if (chkAct) chkAct.checked = Boolean(cfg.activo);
+      const chkAud = document.getElementById('autoRespIncluirAuditoria');
+      if (chkAud) chkAud.checked = cfg.incluirAuditoria !== false;
+
+      setVal('autoRespFrecuencia', cfg.frecuencia || 'diario');
+      setVal('autoRespHora', cfg.hora !== undefined ? cfg.hora : 23);
+      setVal('autoRespDiaSemana', cfg.diaSemana || 'VIERNES');
+      setVal('autoRespDiaMes', cfg.diaMes || 1);
+      setVal('autoRespAlcance', cfg.alcance || 'CICLO_ACTIVO');
+      setVal('autoRespMaxConservar', cfg.maxConservar !== undefined ? cfg.maxConservar : 15);
+      setVal('autoRespCorreo', cfg.notificarCorreo || '');
+      setVal('autoRespNotificarModo', cfg.notificarModo || 'errores');
+
+      actualizarCamposFrecuenciaRespaldoAuto();
+      actualizarResumenRespaldoAuto();
+
+      const badge = document.getElementById('badgeEstadoRespAuto');
+      if (badge) {
+        if (cfg.ultimoRespaldoEstado === 'error' && cfg.activo) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-600 text-white uppercase';
+          badge.textContent = '● Con error';
+        } else if (cfg.activo && Number(data.triggersActivos) > 0) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white uppercase';
+          badge.textContent = '● Activo';
+        } else if (cfg.activo) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white uppercase';
+          badge.textContent = '● Sin permiso';
+        } else {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-600 text-white uppercase';
+          badge.textContent = '● Pausado';
+        }
+      }
+
+      const lblRuta = document.getElementById('lblRutaRespAuto');
+      if (lblRuta && data.carpetaRuta) lblRuta.textContent = `📁 ${data.carpetaRuta}`;
+
+      const linkCarpeta = document.getElementById('linkCarpetaRespAuto');
+      if (linkCarpeta) {
+        if (data.carpetaUrl) {
+          linkCarpeta.href = data.carpetaUrl;
+          linkCarpeta.classList.remove('hidden');
+        } else {
+          linkCarpeta.classList.add('hidden');
+        }
+      }
+
+      const lblTrig = document.getElementById('lblTriggersRespAuto');
+      if (lblTrig) {
+        const n = Number(data.triggersActivos);
+        lblTrig.textContent = n < 0 ? 'Pendiente autorizarDrive()' : `${n} activo(s)`;
+      }
+
+      const lblUlt = document.getElementById('lblUltimoRespAutoInfo');
+      if (lblUlt) {
+        if (cfg.ultimoRespaldoEn) {
+          const fTxt = new Date(cfg.ultimoRespaldoEn).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+          if (cfg.ultimoRespaldoEstado === 'error') {
+            lblUlt.innerHTML = `<span class="text-red-700">⚠️ ${_escBase(fTxt)} (Error)</span>`;
+          } else {
+            lblUlt.textContent = `${fTxt} (${cfg.ultimoRespaldoTamanoKB || 0} KB)`;
+          }
+        } else {
+          lblUlt.textContent = 'Sin ejecutar aún';
+        }
+      }
+
+      const contLista = document.getElementById('contenedorListaRespAuto');
+      if (!contLista) return;
+      const archivos = Array.isArray(data.archivos) ? data.archivos : [];
+      if (!archivos.length) {
+        contLista.innerHTML = `<div class="p-4 text-center text-gray-400 bg-gray-50 rounded-xl border border-dashed">Aún no hay respaldos automáticos en la carpeta del ciclo ${_escBase(data.cicloEnCurso || cicloActivo)}. Pulsa <b>"Respaldar Ahora"</b> para probarlo.</div>`;
+        return;
+      }
+
+      contLista.innerHTML = `
+        <table class="w-full border-collapse border text-[11px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-left">
+              <th class="p-2 border w-8 text-center">#</th>
+              <th class="p-2 border">Archivo en Google Drive</th>
+              <th class="p-2 border text-center whitespace-nowrap">Fecha</th>
+              <th class="p-2 border text-center whitespace-nowrap">Tamaño</th>
+              <th class="p-2 border text-right whitespace-nowrap">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            ${archivos.map((a, i) => `
+              <tr class="hover:bg-slate-50">
+                <td class="p-2 border text-center font-bold text-slate-500">${i + 1}</td>
+                <td class="p-2 border font-semibold text-slate-800 truncate max-w-[260px]" title="${_escAttrBase(a.nombre)}">${_escBase(a.nombre)}</td>
+                <td class="p-2 border text-center whitespace-nowrap">${_escBase(a.fecha || '')}</td>
+                <td class="p-2 border text-center whitespace-nowrap font-bold">${_escBase(a.tamanoKB || 0)} KB</td>
+                <td class="p-2 border text-right whitespace-nowrap space-x-1">
+                  <a href="${_escAttrBase(a.downloadUrl || a.url)}" target="_blank" rel="noopener noreferrer" class="inline-block px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold">⬇️ Bajar</a>
+                  <button type="button" onclick="eliminarRespaldoAutoDrive('${_escAttrBase(a.id)}', '${_escAttrBase(a.nombre)}')" class="px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800 font-bold">🗑️</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function cargarConfigRespaldoAutoUI() {
+      if (!NUBE_API_URL || NUBE_API_URL.includes('PEGA_AQUI')) return;
+      try {
+        const meta = obtenerMetaUsuarioActual_();
+        const resp = await fetch(NUBE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            accion: 'leer_config_respaldo_auto',
+            ciclo: cicloActivo,
+            actualizadoPor: meta.actualizadoPor,
+            rol: meta.rol
+          })
+        });
+        const data = await resp.json().catch(() => null);
+        if (data && data.ok) {
+          _renderizarEstadoRespaldoAutoUI_(data);
+        } else {
+          const cont = document.getElementById('contenedorListaRespAuto');
+          if (cont) cont.innerHTML = `<p class="text-amber-700 font-bold text-center py-3">⚠️ Actualiza Code.gs a la versión 4.1 y ejecuta una vez <code>autorizarDrive</code> para activar este panel.</p>`;
+        }
+      } catch (err) {
+        const badge = document.getElementById('badgeEstadoRespAuto');
+        if (badge) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white uppercase';
+          badge.textContent = '● Sin conexión';
+        }
+      }
+    }
+
+    async function guardarConfigRespaldoAuto() {
+      if (!NUBE_API_URL || NUBE_API_URL.includes('PEGA_AQUI')) return alert('No está configurada la URL de Apps Script.');
+      const btn = document.getElementById('btnGuardarRespAuto');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando programación...'; }
+
+      try {
+        const meta = obtenerMetaUsuarioActual_();
+        const config = {
+          activo: Boolean(document.getElementById('autoRespActivo')?.checked),
+          frecuencia: document.getElementById('autoRespFrecuencia')?.value || 'diario',
+          hora: parseInt(document.getElementById('autoRespHora')?.value || '23', 10),
+          diaSemana: document.getElementById('autoRespDiaSemana')?.value || 'VIERNES',
+          diaMes: parseInt(document.getElementById('autoRespDiaMes')?.value || '1', 10),
+          alcance: document.getElementById('autoRespAlcance')?.value || 'CICLO_ACTIVO',
+          maxConservar: parseInt(document.getElementById('autoRespMaxConservar')?.value || '15', 10),
+          incluirAuditoria: document.getElementById('autoRespIncluirAuditoria')?.checked !== false,
+          notificarCorreo: (document.getElementById('autoRespCorreo')?.value || '').trim(),
+          notificarModo: document.getElementById('autoRespNotificarModo')?.value || 'errores',
+          cicloHint: cicloActivo
+        };
+
+        actualizarIndicadorNube('☁️ Configurando respaldo...', 'sync');
+        const resp = await fetch(NUBE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            accion: 'guardar_config_respaldo_auto',
+            config,
+            actualizadoPor: meta.actualizadoPor,
+            rol: meta.rol
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (data && data.ok) {
+          actualizarIndicadorNube('☁️ Sincronizado', 'ok');
+          _renderizarEstadoRespaldoAutoUI_(data);
+          alert(config.activo
+            ? `✅ Respaldo automático activado.\nCarpeta: ${data.carpetaRuta}\nActivadores creados: ${data.triggersActivos}`
+            : '⏸️ Respaldos automáticos pausados correctamente.');
+        } else {
+          throw new Error(data?.error || 'No se pudo guardar la programación.');
+        }
+      } catch (err) {
+        actualizarIndicadorNube('⚠️ Error programación', 'warn');
+        alert('❌ ' + (err.message || err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Guardar Programación'; }
+      }
+    }
+
+    async function ejecutarRespaldoAutoAhora() {
+      if (!NUBE_API_URL || NUBE_API_URL.includes('PEGA_AQUI')) return alert('No está configurada la URL de Apps Script.');
+      const btn = document.getElementById('btnEjecutarRespAutoAhora');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Respaldando...'; }
+
+      try {
+        actualizarIndicadorNube('☁️ Creando respaldo...', 'sync');
+        const resp = await fetch(NUBE_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accion: 'ejecutar_respaldo_auto_ahora' })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (data && data.ok) {
+          actualizarIndicadorNube('☁️ Respaldo listo', 'ok');
+          _renderizarEstadoRespaldoAutoUI_(data);
+          const info = data.creado || {};
+          alert(`✅ Respaldo automático guardado en Google Drive.\nArchivo: ${info.nombre || '-'}\nTamaño: ${info.tamanoKB || 0} KB\nAntiguos rotados a papelera: ${info.rotados || 0}`);
+        } else {
+          throw new Error(data?.error || 'No se pudo ejecutar el respaldo.');
+        }
+      } catch (err) {
+        actualizarIndicadorNube('⚠️ Error respaldo', 'warn');
+        alert('❌ ' + (err.message || err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ Respaldar Ahora'; }
+      }
+    }
+
+    async function eliminarRespaldoAutoDrive(fileId, nombreArchivo) {
+      if (!fileId) return;
+      if (!confirm(`¿Enviar "${nombreArchivo}" a la papelera de Google Drive?`)) return;
+      await eliminarArchivoEnDrive(fileId);
+      setTimeout(() => cargarConfigRespaldoAutoUI(), 700);
     }
 
     function restaurarBaseDeDatosTotal() {
