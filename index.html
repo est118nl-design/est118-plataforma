@@ -1391,7 +1391,7 @@
       });
 
       if (tab === 'tabAnalitica') inicializarAnaliticaNEM();
-      if (tab === 'tabCE') { actualizarSelectorGradoGrupoPadronCE(); inicializarFiltrosReportesCE(); }
+      if (tab === 'tabCE') { switchSubCE((window._subsCE && window._subsCE[0] && window._subsCE[0][0]) || 'cePadron'); }
       if (tab === 'tabGestionAcad') switchSubGestionAcad('gaIncidencias');
       if (tab === 'tabPref') inicializarPrefecturaSeccion();
       if (tab === 'tabTS') { if (typeof inicializarSubTabReportesTS === 'function') inicializarSubTabReportesTS(); if (typeof renderizarAlertasTrabajoSocial === 'function') renderizarAlertasTrabajoSocial(); if (typeof renderizarAlertasInasistenciasTS === 'function') renderizarAlertasInasistenciasTS(); }
@@ -2478,11 +2478,21 @@
       const subs = window._subsCE || [];
       if (!subs.length) return;
       if (!subs.some(s => s[0] === sub)) sub = subs[0][0];
-      ['cePadron', 'ceReportes', 'ceCuadroHonor', 'ceConstancia', 'ceCargaHoraria'].forEach(k => {
-        const panel = document.getElementById('sub' + k.charAt(0).toUpperCase() + k.slice(1));
+      const mapaPanelesCE = {
+        cePadron: 'subCEPadron',
+        ceReportes: 'subCEReportes',
+        ceCuadroHonor: 'subCECuadroHonor',
+        ceConstancia: 'subCEConstancia',
+        ceCargaHoraria: 'subCECargaHoraria'
+      };
+      Object.entries(mapaPanelesCE).forEach(([k, panelId]) => {
+        const panel = document.getElementById(panelId);
         if (panel) panel.classList.toggle('hidden', k !== sub);
       });
-      subs.forEach(([k, bId]) => { const b = document.getElementById(bId); if (b) b.className = k === sub ? 'px-3.5 py-1.5 font-bold rounded-lg bg-red-800 text-white shadow' : 'px-3.5 py-1.5 font-bold rounded-lg bg-gray-200 text-gray-700'; });
+      subs.forEach(([k, bId]) => {
+        const b = document.getElementById(bId);
+        if (b) b.className = k === sub ? 'px-3.5 py-1.5 font-bold rounded-lg bg-red-800 text-white shadow' : 'px-3.5 py-1.5 font-bold rounded-lg bg-gray-200 text-gray-700';
+      });
       if (sub === 'cePadron') actualizarSelectorGradoGrupoPadronCE();
       else if (sub === 'ceReportes') inicializarFiltrosReportesCE();
       else if (sub === 'ceCuadroHonor') inicializarCuadroHonorUI();
