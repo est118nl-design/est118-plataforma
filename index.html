@@ -135,6 +135,85 @@
     .tabla-asist-sticky tbody tr:hover td.col-fija-alu,
     .tabla-sabana-sticky tbody tr:hover td.col-fija-num,
     .tabla-sabana-sticky tbody tr:hover td.col-fija-alu { background: #f8fafc; }
+    /* Concentrado ultra-compacto: nombre al más largo + casillas estrechas y simétricas */
+    #tablaSabanaConcentrado {
+      table-layout: auto;
+      width: max-content;
+    }
+    #tablaSabanaConcentrado th,
+    #tablaSabanaConcentrado td {
+      padding: 0.22rem 1px !important;
+      font-size: 10.5px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    #tablaSabanaConcentrado thead tr:first-child th:not(.col-fija-num):not(.col-fija-alu) {
+      white-space: normal;
+      line-height: 1.1;
+      font-size: 9.5px;
+      padding: 0.3rem 0.2rem !important;
+    }
+    #tablaSabanaConcentrado th.col-fija-num,
+    #tablaSabanaConcentrado td.col-fija-num {
+      width: 28px; min-width: 28px; max-width: 28px;
+      padding: 0.3rem 2px !important;
+    }
+    #tablaSabanaConcentrado th.col-fija-alu,
+    #tablaSabanaConcentrado td.col-fija-alu {
+      left: 28px !important;
+      width: auto !important;
+      min-width: max-content !important;
+      max-width: none !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      text-align: left;
+      padding: 0.3rem 0.55rem !important;
+    }
+
+    /* 1. Trimestres (T1, T2, T3) — todos iguales (25px) */
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+1),
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+3),
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+5),
+    #tablaSabanaConcentrado tbody td:nth-child(8n+3),
+    #tablaSabanaConcentrado tbody td:nth-child(8n+5),
+    #tablaSabanaConcentrado tbody td:nth-child(8n+7) {
+      width: 25px; min-width: 25px; max-width: 25px;
+    }
+
+    /* 2. Faltas (F1, F2, F3) — todas iguales (24px) */
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+2),
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+4),
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+6),
+    #tablaSabanaConcentrado tbody td:nth-child(8n+4),
+    #tablaSabanaConcentrado tbody td:nth-child(8n+6),
+    #tablaSabanaConcentrado tbody td:nth-child(8n+8) {
+      width: 24px; min-width: 24px; max-width: 24px;
+    }
+
+    /* 3. Promedio y Total de Faltas — todos iguales (44px) */
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+7),
+    #tablaSabanaConcentrado thead tr:nth-child(2) th:nth-child(8n+8),
+    #tablaSabanaConcentrado tbody td.lbl-sabana-prom,
+    #tablaSabanaConcentrado tbody td.lbl-sabana-totf {
+      width: 44px; min-width: 44px; max-width: 44px;
+      white-space: nowrap;
+    }
+
+    /* Promedio General final */
+    #tablaSabanaConcentrado thead tr:first-child th:last-child,
+    #tablaSabanaConcentrado tbody td.lbl-sabana-prom-general {
+      width: 40px; min-width: 40px; max-width: 40px;
+    }
+
+    /* Inputs centrados ajustados exactamente a su celda */
+    #tablaSabanaConcentrado input.input-sabana-val {
+      width: 100% !important;
+      padding: 0 !important;
+      font-size: 10.5px;
+      text-align: center;
+      background: transparent;
+    }
 
     /* Formatos oficiales imprimibles */
     .doc-hoja-oficial {
@@ -3633,7 +3712,7 @@
             <div class="overflow-x-auto bg-white border rounded-xl p-2 max-h-[520px]">
               <table class="est-table whitespace-nowrap">
                 <thead>
-                  <tr><th rowspan="2">#</th><th rowspan="2" class="text-left">Alumno(a)</th><th rowspan="2">Diag</th><th colspan="2">Trim 1</th><th colspan="2">Trim 2</th><th colspan="2">Trim 3</th><th rowspan="2">Suma</th><th rowspan="2">Prom</th></tr>
+                  <tr><th rowspan="2">#</th><th rowspan="2" class="text-left">Alumno(a)</th><th rowspan="2">Diag</th><th colspan="2">Trimestre 1</th><th colspan="2">Trimestre 2</th><th colspan="2">Trimestre 3</th><th rowspan="2">Suma</th><th rowspan="2">Prom</th></tr>
                   <tr><th>Cal</th><th>Falt</th><th>Cal</th><th>Falt</th><th>Cal</th><th>Falt</th></tr>
                 </thead>
                 <tbody id="tbodyDocCalificaciones"></tbody>
@@ -3679,7 +3758,7 @@
       const docNom = obtenerNombreDocenteConTituloForzado(currentUser);
       const etiqPer = { todos: 'Ciclo Completo (T1, T2 y T3)', diag: 'Evaluación Diagnóstica', t1: 'Trimestre 1', t2: 'Trimestre 2', t3: 'Trimestre 3' }[per] || per;
       let thead = '';
-      if (per === 'todos') thead = '<tr><th rowspan="2">#</th><th rowspan="2" style="text-align:left;">Alumno(a)</th><th rowspan="2">Diag</th><th colspan="2">Trim 1</th><th colspan="2">Trim 2</th><th colspan="2">Trim 3</th><th rowspan="2">Prom</th></tr><tr><th>Cal</th><th>Falt</th><th>Cal</th><th>Falt</th><th>Cal</th><th>Falt</th></tr>';
+      if (per === 'todos') thead = '<tr><th rowspan="2">#</th><th rowspan="2" style="text-align:left;">Alumno(a)</th><th rowspan="2">Diag</th><th colspan="2">Trimestre 1</th><th colspan="2">Trimestre 2</th><th colspan="2">Trimestre 3</th><th rowspan="2">Prom</th></tr><tr><th>Cal</th><th>Falt</th><th>Cal</th><th>Falt</th><th>Cal</th><th>Falt</th></tr>';
       else if (per === 'diag') thead = '<tr><th>#</th><th style="text-align:left;">Alumno(a)</th><th>Diagnóstico</th></tr>';
       else thead = `<tr><th>#</th><th style="text-align:left;">Alumno(a)</th><th>Calificación (${etiqPer})</th><th>Faltas</th></tr>`;
 
@@ -3754,7 +3833,7 @@
       document.querySelectorAll(`select.sel-ficha-cat[data-cat="${categoria}"]`).forEach(s => { s.innerHTML = opts; s.dataset.lastVal = ''; });
     }
 
-    function obtenerHTMLFichasDescriptivasDocente() { return `<div class="est-card space-y-4"><div class="est-section-header"><h3 class="est-section-title">📄 Fichas Descriptivas (${_escBase(cicloActivo)})</h3><span class="text-[11px] bg-slate-100 px-3 py-1 rounded-lg border font-bold">Rango: ${_escBase(dbRangosConfig.min)}–${_escBase(dbRangosConfig.max)}</span></div><div class="grid md:grid-cols-3 gap-3 est-card-muted text-xs"><select id="docSelMateriaFicha" onchange="actualizarGruposDocenteFicha()" class="est-input font-bold"><option value="">-- Asignatura --</option></select><select id="docSelGrupoFicha" class="est-input font-bold"><option value="">-- Grupo --</option></select><select id="docCriterioFicha" class="est-input font-bold"><option value="anual">Anual</option><option value="t1">Trim 1</option><option value="t2">Trim 2</option><option value="t3">Trim 3</option></select><button type="button" onclick="cargarFichasDescriptivasDocente()" class="md:col-span-3 est-btn est-btn-primary">📂 Cargar Fichas</button></div><div id="docFichasWorkspace" class="space-y-4 hidden"><div class="flex flex-wrap items-center justify-between gap-2 est-card-muted"><label class="flex items-center gap-2 font-bold"><input type="checkbox" id="chkTodasFichasPDF" checked onchange="document.querySelectorAll('.chk-ficha-pdf').forEach(c=>c.checked=this.checked)"> Seleccionar todas para imprimir</label><div class="flex gap-2"><button type="button" onclick="guardarFichasDescriptivasDocente()" class="est-btn est-btn-success">💾 Guardar</button><button type="button" onclick="exportarFichasSeleccionadasPDF()" class="est-btn est-btn-primary">🖨️ Imprimir</button></div></div><div id="contenedorListaFichasDocente" class="space-y-4"></div></div></div>`; }
+    function obtenerHTMLFichasDescriptivasDocente() { return `<div class="est-card space-y-4"><div class="est-section-header"><h3 class="est-section-title">📄 Fichas Descriptivas (${_escBase(cicloActivo)})</h3><span class="text-[11px] bg-slate-100 px-3 py-1 rounded-lg border font-bold">Rango: ${_escBase(dbRangosConfig.min)}–${_escBase(dbRangosConfig.max)}</span></div><div class="grid md:grid-cols-3 gap-3 est-card-muted text-xs"><select id="docSelMateriaFicha" onchange="actualizarGruposDocenteFicha()" class="est-input font-bold"><option value="">-- Asignatura --</option></select><select id="docSelGrupoFicha" class="est-input font-bold"><option value="">-- Grupo --</option></select><select id="docCriterioFicha" class="est-input font-bold"><option value="anual">Anual</option><option value="t1">Trimestre 1</option><option value="t2">Trimestre 2</option><option value="t3">Trimestre 3</option></select><button type="button" onclick="cargarFichasDescriptivasDocente()" class="md:col-span-3 est-btn est-btn-primary">📂 Cargar Fichas</button></div><div id="docFichasWorkspace" class="space-y-4 hidden"><div class="flex flex-wrap items-center justify-between gap-2 est-card-muted"><label class="flex items-center gap-2 font-bold"><input type="checkbox" id="chkTodasFichasPDF" checked onchange="document.querySelectorAll('.chk-ficha-pdf').forEach(c=>c.checked=this.checked)"> Seleccionar todas para imprimir</label><div class="flex gap-2"><button type="button" onclick="guardarFichasDescriptivasDocente()" class="est-btn est-btn-success">💾 Guardar</button><button type="button" onclick="exportarFichasSeleccionadasPDF()" class="est-btn est-btn-primary">🖨️ Imprimir</button></div></div><div id="contenedorListaFichasDocente" class="space-y-4"></div></div></div>`; }
     function cargarFichasDescriptivasDocente() {
       const mat = document.getElementById('docSelMateriaFicha')?.value, grp = document.getElementById('docSelGrupoFicha')?.value, crit = document.getElementById('docCriterioFicha')?.value || 'anual', cont = document.getElementById('contenedorListaFichasDocente');
       if (!mat || !grp || !cont) return alert('Selecciona asignatura y grupo.');
